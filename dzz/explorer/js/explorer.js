@@ -1,4 +1,3 @@
-"use strict";
 /*
  * @copyright   Leyun internet Technology(Shanghai)Co.,Ltd
  * @license     http://www.dzzoffice.com/licenses/license.txt
@@ -26,13 +25,12 @@ _explorer.infoPanel_hide = 0; //标识右侧面板不能开启
 _explorer.appUrl = MOD_URL;
 _explorer.hash = '';
 _explorer.bz = '';
-_explorer.loadhtml = '<div class="nothing_message"><div class="nothing_allimg"><i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop" style="font-size:30px;"></i></div>';
 _explorer.getConfig = function (url, callback) {
 	$.getJSON(url + '&t=' + new Date().getTime(), function (json) {
 		new _explorer(json);
 		_explorer.hashHandler();
 		_explorer.initEvents();
-		_explorer.infoPanel();
+		_explorer.Scroll();
 		if (typeof callback === "function") {
 			callback(json);
 		}
@@ -59,6 +57,10 @@ _explorer.initEvents = function () { //初始化页面事件
 	$(window).on('hashchange', function () {
 		_explorer.hashHandler();
 	});
+	$(window).on('resize', function () {
+		_explorer.address_resize();
+		_explorer.Scroll();
+	});
 	//左侧列表页事件
 	$(document).off('click.document-data').on('click.document-data', '.document-data', function () {
 		//var el=$(this);
@@ -67,24 +69,15 @@ _explorer.initEvents = function () { //初始化页面事件
 
 	//右侧加载完成事件
 	$(document).off('ajaxLoad.middleContent').on('ajaxLoad.middleContent', function () {
-		_explorer.Scroll($('.scroll-y'));
-		var hash = location.hash.replace(/^#/i, '');
-		var op = hash.replace(/&(.+?)$/ig, ''); //(hash,'op');
-
+		_explorer.Scroll();
 		_explorer.topNav_init();
 		_explorer.address_resize();
-		_explorer.setHeight($('.height-100'));
-		if ($('.scroll-100').length) {
-			_explorer.scroll_100 = new PerfectScrollbar('.scroll-100');
-		}
 	});
-
-};
-_explorer.infoPanel = function () {
 	_explorer.toggleRight();
 	$(document).off('click.togglle').on('click.togglle', '.toggRight', function () {
 		_explorer.infoPanelOpened = _explorer.infoPanelOpened ? 0 : 1;
 		_explorer.toggleRight();
+		_explorer.Scroll();
 		if (_explorer.infoPanelOpened) {
 			_filemanage && _filemanage.setInfoPanel();
 		}
@@ -105,93 +98,120 @@ _explorer.toggleRight = function () {
 		$('.middleconMenu').addClass('m-right-300');
 		$('.rightMenu').addClass('is-block');
 		$('.toggRight').parent('li').addClass('background-toggle').find('.mdi').attr("data-original-title", "关闭右侧信息");
-
 	}
 };
 
 _explorer.address_resize = function (dir) {
-	var container = jQuery('.address-container');
-	var address = jQuery('.address');
-	var cwidth = container.width();
-	var speed = cwidth;
-	var awidth = 0;
-	address.find('li').each(function () {
-		awidth += jQuery(this).outerWidth(true);
-	});
-	
-	var left = isNaN(parseInt(address.css('left'))) ? (cwidth - awidth) : parseInt(address.css('left'));
-	if (dir === 'left') {
-		left += speed;
-		if (left >= 0) {
-			left = 0;
-			container.removeClass('arrow-left');
-		}
-		if (left > (cwidth - awidth)) {
-			container.addClass('arrow-right');
-		} else {
-			container.removeClass('arrow-right');
-		}
-		if (left < 0) {
-			container.addClass('arrow-left');
-		} else {
-			container.removeClass('arrow-left');
-		}
+    var address = jQuery('.address-crumb');
+    var cwidth = jQuery('.address-container').width() || 0;
+    var leftArrowW = jQuery('.address-left-arrow').outerWidth(true) || 0;
+    var rightArrowW = jQuery('.address-right-arrow').outerWidth(true) || 0;
 
-		address.animate({
-			'left': left,
-			'right': 'auto'
-		}, 500);
+    var safeStart = leftArrowW;
+    var safeEnd = cwidth - rightArrowW;
+    var viewW = safeEnd - safeStart;
+    if (viewW < 60) viewW = 60;
 
-	} else if (dir === 'right') {
-		left -= speed;
+    // 面包屑总内容宽度
+    var awidth = 0;
+    address.find('li').each(function () {
+        awidth += jQuery(this).outerWidth(true);
+    });
 
-		if (left <= (cwidth - awidth)) {
-			left = (cwidth - awidth);
-			container.removeClass('arrow-right');
-		}
-		if (left > (cwidth - awidth)) {
-			container.addClass('arrow-right');
-		} else {
-			container.removeClass('arrow-right');
-		}
-		if (left < 0) {
-			container.addClass('arrow-left');
-		} else {
-			container.removeClass('arrow-left');
-		}
-		address.animate({
-			'left': left,
-			'right': 'auto'
-		}, 500);
-	} else {
+    var left = parseInt(address.css('left'), 10);
+    if (isNaN(left)) {
+        left = safeStart;
+    }
 
-		if (awidth > cwidth + 21) {
-			container.removeClass('arrow-right').addClass('arrow-left');
-		} else {
-			container.removeClass('arrow-right').removeClass('arrow-left');
-		}
-		address.css({
-			'left': 'auto',
-			'right': 0
-		});
-	}
+    // 内容足够短：固定停靠在 safeStart，不滚动
+    var isOverflow = awidth > viewW;
+    var minLeft;
+    if (!isOverflow) {
+        left = safeStart;
+        minLeft = safeStart;
+    } else {
+        // 溢出：最小 left（最靠右）
+        minLeft = safeEnd - awidth;
+        var speed = Math.min(viewW * 0.7, 180);
+        if (dir === 'left') {
+            left += speed;
+        } else if (dir === 'right') {
+            left -= speed;
+        }
+    }
+
+    // 边界钳位
+    var maxLeft = safeStart;
+    left = Math.max(minLeft, Math.min(maxLeft, left));
+
+    if (dir === 'left' || dir === 'right') {
+        address.stop().animate({
+            left: left,
+            right: 'auto'
+        }, 400, function(){
+            _explorer.updateCrumbArrow(left, minLeft, maxLeft, isOverflow);
+        });
+    } else {
+        address.css({
+            left: left,
+            right: 'auto'
+        });
+        _explorer.updateCrumbArrow(left, minLeft, maxLeft, isOverflow);
+    }
 };
-_explorer.topNav_init = function () {
 
+// 更新左右箭头置灰状态
+_explorer.updateCrumbArrow = function(left, minLeft, maxLeft, isOverflow){
+    var $leftBtn = jQuery('.address-left-arrow');
+    var $rightBtn = jQuery('.address-right-arrow');
+    if(!isOverflow){
+        // 没有溢出，两个箭头全部置灰
+        $leftBtn.addClass('disabled');
+        $rightBtn.addClass('disabled');
+    }else{
+        // 不能继续往左（已经到最左）
+        if(left >= maxLeft){
+            $leftBtn.addClass('disabled');
+        }else{
+            $leftBtn.removeClass('disabled');
+        }
+        // 不能继续往右（已经到最右）
+        if(left <= minLeft){
+            $rightBtn.addClass('disabled');
+        }else{
+            $rightBtn.removeClass('disabled');
+        }
+    }
+};
+
+//地址栏鼠标滚轮事件
+jQuery('.address-crumb-box').off('mousewheel DOMMouseScroll').on('mousewheel DOMMouseScroll', function (e) {
+    var evt = e.originalEvent || e;
+    var delta = evt.wheelDelta || (-evt.detail * 40);
+
+    if (delta < 0) {
+        _explorer.address_resize('right');
+    } else {
+        _explorer.address_resize('left');
+    }
+    e.preventDefault();
+});
+
+_explorer.topNav_init = function () {
 	/*页面地址栏相关事件*/
 	$('.address-left-arrow').off('click.address-left-arrow').on('click.address-left-arrow', function () {
+		if(jQuery(this).hasClass('disabled')) return;
 		_explorer.address_resize('left');
 		return false;
 	});
 	$(document).off('click.address-right-arrow').on('click.address-right-arrow', '.address-right-arrow', function () {
+		if(jQuery(this).hasClass('disabled')) return;
 		_explorer.address_resize('right');
 		return false;
 	});
 
 	$(document).off('click.address-container').on('click.address-container', '.address-container', function () {
-		$(this).removeClass('borderHover');
 		$('.bordeInput').show().select();
-		$(this).find('.address').hide();
 		$(document).on('mousedown.bordeInput', function (e) {
 			e = e ? e : window.event;
 			var obj = e.srcElement ? e.srcElement : e.target;
@@ -204,8 +224,6 @@ _explorer.topNav_init = function () {
 	});
 	$(document).off('blur.bordeInput').on('blur.bordeInput', '.bordeInput', function () {
 		$('.bordeInput').hide();
-		$('.address').show();
-
 	});
 	//点击路径切栏切换位置
 	$(document).off('click.routes').on('click.routes', '.address-container  .routes', function () {
@@ -255,12 +273,13 @@ _explorer.topNav_init = function () {
 	//输入地址栏实现切换
 	$(document).off('keyup.referer_path').on('keyup.referer_path', '.address-container .referer_path', function (e) {
 		if (e.keyCode === 13) {
-			var path = $(this).val();
-			path = path.replace(/\\/g, '/', path);
+			e.preventDefault();
+			var path = $(this).val().trim().replace(/\\/g, '/');
 			var hash = false;
 			switch (path) {
 				case '我的网盘':
 					_explorer.routerule(path);
+					return false;
 					break;
 				case '动态':
 					hash = 'dynamic';
@@ -306,10 +325,6 @@ _explorer.topNav_init = function () {
 				location.hash = hash;
 				return false;
 			}
-
-			if (path.charAt(path.length - 1) !== '/') {
-				path = path + '/';
-			}
 			_explorer.routerule(path);
 			return false;
 		}
@@ -320,6 +335,9 @@ _explorer.routerule = function (path, prefix) {
 	if (location.hash.indexOf('cloud') != -1) {
 		showmessage('网络挂载不支持手动输入地址进行切换','error',3000,1);
 		return false;
+	}
+	if (path.charAt(path.length - 1) !== '/') {
+		path = path + '/';
 	}
 	var queryobj = {
 		'name': path
@@ -371,7 +389,7 @@ _explorer.hashHandler = function () { //处理页面hash变化
 		return false;
 	}
 	if (hash !== _explorer.hash) {
-		_explorer.getRightContent(hash, $('#middleconMenu'));
+		_explorer.getRightContent(hash, $('.middleconMenu'));
 		_explorer.hash = hash;
 	} else {
 		_explorer.hash = hash;
@@ -379,25 +397,25 @@ _explorer.hashHandler = function () { //处理页面hash变化
 	_explorer.topMenu(hash);
 	return false;
 };
-
 _explorer.getRightContent = function (hash, container) { //处理右侧页面加载
+	//每次切换页面时隐藏分页
+	$('.bs-pagination-bar').css('display', 'none');
 	var searchpreg = /#searchFile/;
 	if (!searchpreg.test(hash)) {
 		try {
 			resetting_condition();
 		} catch (e) {}
 	}
-	$('#middleconMenu').html(_explorer.loadhtml);
 	if(window.innerWidth < 1024) {
 		_explorer.infoPanelOpened = 0;
 	}
 	$('.document-data').removeClass('active');
 	$('[data-hash="' + hash + '"]').addClass('active');
 	var url = _explorer.appUrl + '&op=' + hash;
-	jQuery('#middleconMenu').load(url, function (response, status, xhr) {
+	jQuery('.middleconMenu').load(url, function (response, status, xhr) {
 		if (status === "error") {
 			console.error("加载失败：", xhr.status, xhr.statusText);
-			$('#middleconMenu').html('<div class="emptyPage" id="noticeinfo"><img src="static/image/common/no_list.png"><div class="emptyPage-text text-danger">加载内容失败，请刷新重试。</div></div>');
+			$('.middleconMenu').html('<div class="emptyPage"><img src="static/image/common/no_list.png"><div class="emptyPage-text text-danger">加载内容失败，请刷新重试。</div></div>');
 		} else {
 			$(document).trigger('ajaxLoad.middleContent', [hash]);
 		}
@@ -408,7 +426,7 @@ _explorer.topMenu = function (hash, fid) {
 	if (hash) {
 		//根据hash值判断是否显示在头部
 		if (hash == 'groupmanage' || hash == 'app' || hash == 'dynamic' || hash == 'mygroup' || hash.indexOf('share') == 0 || hash == 'filestats') {
-			jQuery('.navtopheader').css('display', 'none');
+			jQuery('.topmenu').css('display', 'none');
 			jQuery('.rightswitch').hide();
 			if(hash.indexOf('recycle') == 0 || hash.indexOf('cloud') == 0){
 				jQuery('.listchange').show();
@@ -417,11 +435,13 @@ _explorer.topMenu = function (hash, fid) {
 			}
 			_explorer.infoPanel_hide = 1; //标识右侧面板有没有
 		} else {
+			jQuery('.topmenu').css('display', 'block');
 			jQuery('.listchange').show();
 			jQuery('.rightswitch').show();
 			if (hash == 'cloud') {
 				jQuery('.listchange').hide();
 				jQuery('.rightswitch').hide();
+				jQuery('.topmenu').css('display', 'none');
 				_explorer.infoPanel_hide = 1;
 			} else {
 				_explorer.infoPanel_hide = 0;
@@ -437,7 +457,6 @@ _explorer.topMenu = function (hash, fid) {
 		}
 	}
 	if (fid && shownewbuild) {
-	
 		//判断新建和上传图标显示
 		var folderperm = false;
 		var uploadperm = false;
@@ -462,7 +481,6 @@ _explorer.topMenu = function (hash, fid) {
 		jQuery('.new-buildMenu').hide();
 	}
 };
-
 //通过hash值来设置左侧树的选择指示
 _explorer.jstree_select = function (hash) {
 	if (!hash) {
@@ -580,7 +598,6 @@ _explorer.open_node_bg = function (inst, node, arr) {
 		}
 	});
 };
-
 _explorer.getUrlParam = function (url, name) {
 	if (!name) {
 		return url;
@@ -608,11 +625,14 @@ _explorer.setHeight = function (els) {
 //带有.scroll-y的层设置滚动条
 _explorer.Scroll = function (els) {
 	var clientHeight = document.documentElement.clientHeight;
+	var rightMenu = $('.rightMenu');
 	if (!els) {
 		els = $('.scroll-y');
 	}
+	_explorer.setHeight($('.height-100'));
 	els.each(function () {
-		var el = $(this);
+		var elDom = this;
+		var el = $(elDom);
 		var pos = el.offset();
 		var height = clientHeight - pos.top;
 		if (el.data('subtractor')) {
@@ -623,13 +643,41 @@ _explorer.Scroll = function (els) {
 			'height': height,
 			'position': 'relative'
 		});
-		new PerfectScrollbar(this);
+		if (elDom.ps) {
+			elDom.ps.update();
+		} else {
+			elDom.ps = new PerfectScrollbar(elDom);
+		}
 	});
-};
+	var $bar = $('.bs-pagination-bar');
+    if ($bar.length) {
+        var rightOffset = 0;
+        if (rightMenu.is(':visible')) {
+            rightOffset = rightMenu.outerWidth(true) || 0;
+        }
 
-jQuery(window).resize(function () {
-	_explorer.Scroll();
-});
+        $bar.css({
+			right: rightOffset + 'px'
+        });
+    }
+	var table_100 = $('.table_100');
+	if ($(window).width() <= 1024) {
+		rightMenu.css({
+			top: 0
+		});
+		table_100.css({
+			width: '100%'
+		});
+	} else {
+		var topOffset = $('.topmenu')[0].getBoundingClientRect().bottom;
+		rightMenu.css({
+			top: topOffset + 'px',
+		});
+		table_100.css({
+			width: table_100.attr('data-width')
+		});
+	}
+};
 
 function checkAll(type, form, value, checkall, changestyle) {
 	checkall = checkall ? checkall : 'chkall';
@@ -697,7 +745,6 @@ function riddesc(rid,desc) {
 		showmessage(__lang.do_failed, 'error', 3000, 1);
 	});
 }
-
 function infoversion(obj) {
 	var rid = $(obj).data('rid');
 	var vid = $(obj).data('vid');
@@ -732,7 +779,6 @@ function deletethisversion(obj) {
 	});
 	return false;
 };
-
 function editVersionName(obj) {
 	var rid = $(obj).data('rid');
 	var vid = $(obj).data('vid');
@@ -746,7 +792,6 @@ function editVersionName(obj) {
 	showWindow('property', MOD_URL + '&op=ajax&do=editFileVersionInfo' + querystr, 'get', 0);
 	return false;
 };
-
 function viewversion(obj) {
 	var path = $(obj).data('dpath');
 	var viewhref = 'share.php?a=view&s=' + path;
@@ -756,7 +801,6 @@ function viewversion(obj) {
 	}
 	window.open(viewhref);
 }
-
 function primaryVersion(obj) {
 	var el = $(obj);
 	var vid = el.data('vid');
@@ -785,7 +829,6 @@ function primaryVersion(obj) {
 		showmessage(__lang.do_failed, 'error', 3000, 1);
 	});
 };
-
 function commentdelete(id) {
     var commentid = id;
     if(typeof commentid == 'undefined' || commentid < 0){
@@ -838,7 +881,6 @@ function comment_file(form) {
     
     return false;
 }
-
 function rightinfo(obj) {
 	if (!_explorer.infoPanelOpened || _explorer.infoPanel_hide) {
 		return;
@@ -864,11 +906,9 @@ function rightinfo(obj) {
 		break;
 	}
 }
-
 function editgroupperm(rid,fid){
 	showWindow('property', MOD_URL+'&op=ajax&do=selectperm&fid='+fid+'&rid='+rid+'&new=0','get','0');
 }
-
 function historyupload(obj,rid) {
 	var el = $(obj);
 	el.off();
@@ -1019,7 +1059,6 @@ function uploaddone(flag) {
 		//li.remove();
 	}
 }
-
 function uploadprogress(speed, per) {
 	_upload.el.find('.upload-speed').show().find('.upload-speed-value').html(speed);
 	if (_upload.speedTimer) window.clearTimeout(_upload.speedTimer);
@@ -1028,7 +1067,7 @@ function uploadprogress(speed, per) {
 	}, 2000);
 }
 function checkStatusBtn(id) {
-	var checkStatus = layuiModules.table.checkStatus(id);
+	var checkStatus = layui.table.checkStatus(id);
 	var isChecked = checkStatus.data.length > 0;
 	var buttonIds = ['getCheckDataBtn', 'deletebtn'];
 	buttonIds.forEach(function(btnId) {
@@ -1093,7 +1132,6 @@ _explorer.FolderSPower=function(power,action){//判断有无权限;
     if( (power & parseInt(actionArr[action])) == parseInt(actionArr[action]) ) return false;  
     return true; 
 }
-
 _explorer.Permission_Container=function(action,fid){
 	//预处理些权限
 	if(!_explorer.sourcedata.folder[fid]) return false;
@@ -1136,8 +1174,8 @@ _explorer.Permission_Container=function(action,fid){
 	}
 	return _explorer.isPower(perm,action);
 }
-
 _explorer.Permission=function(action,data){
+	if(!data) return false;
 	if(_explorer.myuid<1) return false; //游客无权限；
 	if(data.isdelete>0) return true; //回收站有权限；
 	var fid=data.pfid;
@@ -1191,15 +1229,11 @@ _explorer.Permission=function(action,data){
 	}
 };
 
-var _hotkey={};
-_hotkey.ctrl=0;
-_hotkey.alt=0;
-_hotkey.shift=0;
-_hotkey.init=function(){
-	_hotkey.ctrl=0;
-	_hotkey.alt=0;
-	_hotkey.shift=0;
-}
+var _hotkey={
+	ctrl: 0,
+    alt: 0,
+    shift: 0
+};
 jQuery(document).on('keydown',function(event){
 	event=event?event:window.event;
 	var tag = event.srcElement ? event.srcElement :event.target;
@@ -1233,6 +1267,17 @@ jQuery(document).on('keyup',function(event){
 	else if (event.charCode != "") { e = event.charCode; }
 	else if (event.keyCode != "") { e = event.keyCode; }
 	switch(e){
+		// Enter
+        case 13:
+			try {
+				// Alt + Enter 属性
+				if (_hotkey.alt && _filemanage.selectall.icos.length>1) {
+                    _filemanage.property(_filemanage.selectall.icos[0]);
+                } else if(_filemanage.selectall.icos.length==1){
+					_filemanage.Open(_filemanage.selectall.icos[0]);
+				}
+			} catch (err) {}
+			break;
 		case 17:
 			_hotkey.ctrl=0;
 			break;
@@ -1242,17 +1287,56 @@ jQuery(document).on('keyup',function(event){
 		case 16:
 			_hotkey.shift=0;
 			break;
-		case 46:case 110: //delete
+		// ESC 键
+        case 27:
+            try {
+            } catch (err) {}
+            break;
+		case 46:
+		case 110: // Delete / 小键盘 Del 删除
 			try{
-				if(_explorer.selectall.icos.length>0){
-					_filemanage.delIco(_config.selectall.icos[0]);
+				if(_filemanage.selectall.icos.length>0){
+					_filemanage.delIco(_filemanage.selectall.icos[0]);
 				}
 			}catch(e){}
 			break;
-		case 69://Ctrl + Alt + E
+		// Ctrl + C 复制
+        case 67:
+            try {
+                if (_hotkey.ctrl && _filemanage.selectall.icos.length>0) {
+                    _filemanage.copy();
+                }
+            } catch (err) {}
+            break;
+		//Ctrl + Alt + E退出登录
+		case 69:
 			try{
 				if(_hotkey.alt && _hotkey.ctrl) _header.loging_close();
 			}catch(e){}
 			break;
+		// Ctrl + V 粘贴
+        case 86:
+            try {
+                if (_hotkey.ctrl) {
+                    _filemanage.paste(_filemanage.fid);
+                }
+            } catch (err) {}
+            break;
+		// Ctrl + X 剪切
+        case 88:
+            try {
+                if (_hotkey.ctrl && _filemanage.selectall.icos.length>0) {
+                    _filemanage.cut();
+                }
+            } catch (err) {}
+            break;
+        // F2 重命名
+        case 113:
+            try {
+                if (_filemanage.selectall.icos.length==1) {
+                    _filemanage.rename(_filemanage.selectall.icos[0]);
+                }
+            } catch (err) {}
+            break;
 	}
  });

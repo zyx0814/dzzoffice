@@ -1,4 +1,4 @@
-<div class="middlecenter scroll-100 scroll-srcollbars">
+<div class="middlecenter">
 	<div class="middletopMenu clearfix">
 		<div class="pictures-names">
 			<div class="owm-group clearfix">
@@ -20,37 +20,28 @@
 				</div>
 
 			</div>
-			<button type="button" class="btn btn-primary share-editbutton" onclick="showWindow('editcatsearch','{MOD_URL}&op=ajax&do=addsearchcat&id={$catid}','get',0)">
-				<span class="mdi mdi-pencil"></span>
-				{lang edit}</button>
+			<button type="button" class="btn btn-primary share-editbutton" onclick="showWindow('editcatsearch','{MOD_URL}&op=ajax&do=addsearchcat&id={$catid}','get',0)"><span class="mdi mdi-pencil"></span>{lang edit}</button>
 		</div>
 	</div>
-	<div id="filemanage-cat-$catid" class="loadingmiddlecon"></div>
+	<div id="filemanage-cat-$catid" class="loadingmiddlecon">
+		<!--{template loadingmiddlecon}-->
+	</div>
 </div>
-<div id="template_middleicon" style="display:none">
-<!--{template template_file_middleicon}-->
-</div>
-<div id="template_detaillist"  style="display:none">
+<div id="template_detaillist" style="display:none">
 <!--{template template_file_detaillist_cat}-->
-</div>
-<div id="template_toolButton" style="display:none">
-<!--{template template_file_toolButton}-->
-</div>
-<div id="template_file" style="display:none">
-<!--{template template_file_navtopfile}-->
 </div>
 <div id="template_nofile_notice" style="display:none">
 	<!--{template noFilePage-search}-->
 </div>
 <script type="text/javascript">
-	$(document).ready(function(e) {
-		var hash=location.hash;
-		var id=_explorer.getUrlParam(hash,'id');
-        _filemanage.getData(_explorer.appUrl+'&op=catsearch&do=filelist&sid=cat-'+id);
-    });
-	jQuery('.middlecenter').on('resize',function(e){
-	});
-
+$(document).ready(function(e) {
+	var hash=location.hash;
+	var id=_explorer.getUrlParam(hash,'id');
+	$('.referer_path').val("");
+	$('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang type}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
+	id = id.replace(/#searchFile/, '&op=searchFile&do=filelist');
+	_filemanage.getData(_explorer.appUrl+'&op=catsearch&do=filelist&sid=cat-'+id);
+});
 var conditioncatsearch = {'ext':[],'tag':[]};
 var hash=location.hash;
 var catid=hash.replace(/(.+?)\&id\=/,'');

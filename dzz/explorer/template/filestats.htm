@@ -1,7 +1,7 @@
 <table class="layui-hide" id="filestats" lay-filter="filestats"></table>
 <script>
 	jQuery(document).ready(function(e) {
-	  layuiModules.table.render({
+	  layui.table.render({
 		elem: '#filestats',
 		url: '{MOD_URL}&op=filestats&do=filelist&ajaxdata=json',
 		toolbar: '#toolbar',
@@ -29,7 +29,7 @@
 		}
 	  });
     //触发排序事件 
-	layuiModules.table.on('sort(filestats)', function(obj){
+	layui.table.on('sort(filestats)', function(obj){
         layer.msg('该排序结果为前端根据当前页数据进行排序', {offset:'10px'});
 	});
 });

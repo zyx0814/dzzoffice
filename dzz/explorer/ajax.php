@@ -296,6 +296,9 @@ if ($do == 'upload') {//上传图片文件
 } elseif ($do == 'getfid') {//获取路径对应目录
     $path = isset($_GET['name']) ? trim($_GET['name']) : '';
     $prefix = isset($_GET['prefix']) ? trim($_GET['prefix']) : '';
+    if (!$path || $path == '/') {
+        exit(json_encode(['error' => true, 'json']));
+    }
     $arr = [];
     if ($fid = C::t('resources_path')->fetch_by_path($path, $prefix, $uid)) {
         if (preg_match('/c_\d+/', $fid)) {

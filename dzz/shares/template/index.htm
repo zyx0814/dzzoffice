@@ -2,186 +2,274 @@
 <link rel="stylesheet" href="static/dzzthumb/jquery.dzzthumb.css?{VERHASH}">
 <link rel="stylesheet" href="static/lyear/js/layui/css/layui.css?{VERHASH}">
 <link rel="stylesheet" href="{MOD_PATH}/images/index.css?{VERHASH}">
-<!--{template lyear:header_simple_noleft_end}-->
-<main class="bs-main-container" style="padding-left: 0;">
+<!--{template lyear:header_simple_end}-->
+<main class="bs-main-container">
 	<div class="card middleconMenu">
-		<div class="card-header">
-			<div class="share-item">
-				<span class="file-icon"><img src="dzz/images/default/icodefault.png"></span>
+		<div class="topmenu dtheme border-bottom">
+			<div class="share-info">
+				<div class="file-icon">
+					<img src="dzz/images/default/icodefault.png">
+				</div>
 				<div class="share-desc">
-					<div class="share-title text-body mb-1">分享文件</div>
 					<div class="share-meta text-muted">
-						<span class="me-1 mdi mdi-clock-outline" title="{lang share_time}"><span id="sharefdateline"></span></span>
-						<i class="me-1 mdi mdi-clock-alert-outline" title="{lang view_count}"></i><span class="me-1">失效时间：<span id="expireday">永久有效</span></span>
-						<span class="me-1 mdi mdi-eye" title="{lang view_count}"><span id="shareviews">0</span></span>
-						<span class="me-1 mdi mdi-download" title="{lang download_times}"><span id="sharedowns">0</span></span>
-						<a href="javascript:;" class="ms-1 ps-1 dcolor border-start" id="reportBtn"><i class="ms-1 mdi mdi-alert"></i> {lang report}</a>
+						<div class="share-title sharetitle">分享文件</div>
+						<div class="share-meta-row">
+							<div class="share-meta-item" title="{lang share_time}">
+								<i class="mdi mdi-clock-outline"></i>
+								<span class="sharefdateline"></span>
+							</div>
+							<div class="share-meta-item" title="{lang expires_time}">
+								<i class="mdi mdi-clock-alert-outline"></i>
+								<span class="expireday"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!--地址栏开始-->
+			<div class="address-bar">
+				<div class="address-back">
+					<a href="javascript:;" onclick="window.location.reload();" title="{lang refresh}" class="address-bar-btn dcolor">
+						<i class="mdi mdi-sync"></i>
+					</a>
+				</div>
+				<div class="address-crumb-box">
+					<div class="address-container">
+						<ul class="address-crumb" style="left:34px;">
+							<li class="crumb-item">
+								<a href="javascript:;" class="dcolor" data-fid="">全部文件</a><i class="mdi mdi-chevron-right text-muted"></i>
+							</li>
+						</ul>
+						<span class="crumb-scroll address-left-arrow address-bar-btn">‹</span>
+						<span class="crumb-scroll address-right-arrow address-bar-btn">›</span>
+						<input type="text" class="form-control bordeInput referer_path" name="referer_path" value="" style="display: none;"/>
+					</div>
+				</div>
+			</div>
+			<!--地址栏结束-->
+			<div class="top-container">
+				<div class="top-left">
+					<div class="new-buildMenu">
+						<div class="dropdown newMenu">
+							<button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">{lang new_and_upload}</button>
+							<ul class="dropdown-menu dropdown-menu-primary" role="menu">
+								<li role="presentation" class="js-newfolder folderPermMust">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newFolder')" role="menuitem">
+										<span class="mdi mdi-folder filee-icon filee-folder"></span>
+										<span class="file-text">{lang default_folder_name}</span></a>
+								</li>
+								<li role="separator" class="dropdown-divider"></li>
+								<li class="yunfile-upload js-upload-file"><a href="javascript:;" class="dropdown-item">
+									<span class="mdi mdi-upload filee-icon filee-upload"></span>
+									<span class="file-text">{lang uploadfile}</span>
+									<input type="file" name="files[]" id="wangpan-upload-file" class="wangpan-upload-file" multiple="" data-uploadtype="file"></a>
+								</li>
+								<li class="yunfile-upload js-upload-folder"><a href="javascript:;" class="dropdown-item">
+									<span class="mdi mdi-folder filee-icon filee-folder"></span>
+									<span class="file-text">{lang uploadfolder}</span>
+									<input type="file" name="files[]" multiple="" webkitdirectory="" value="" id="wangpan-upload-folder" class="wangpan-upload-file" data-uploadtype="folder"></a>
+								</li>
+								<li role="separator" class="dropdown-divider"></li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newLink')" role="menuitem">
+										<span class="mdi mdi-web filee-icon filee-language"></span>
+										<span class="file-text">{lang newlink}</span>
+									</a>
+								</li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newTxt')" role="menuitem">
+										<span class="mdi mdi-file filee-icon filee-file"></span>
+										<span class="file-text">{lang extname_txt}</span>
+									</a>
+								</li>
+								<li role="separator" class="dropdown-divider"></li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newDoc')" role="menuitem">
+										<span class="filee-icon mdi mdi-file-word filee-file-text"></span>
+										<span class="file-text">{lang word_document}</span>
+									</a>
+								</li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newExcel')" role="menuitem">
+										<span class="mdi mdi-file-excel filee-icon filee-file-excel"></span>
+										<span class="file-text">{lang excel_document}</span>
+									</a>
+								</li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newPowerPoint')" role="menuitem">
+										<span class="mdi mdi-file-compare filee-icon filee-file-ppt"></span>
+										<span class="file-text">{lang ppt_document}</span>
+									</a>
+								</li>
+								<li role="presentation">
+									<a href="javascript:void(0)" class="dropdown-item" onclick="_filemanage.NewIco('newpdf')" role="menuitem">
+										<span class="mdi mdi-file-pdf-box filee-icon filee-file-pdf"></span>
+										<span class="file-text">{lang pdf_document}</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<div class="shareMenu"></div>
+				</div>
+				<div class="top-right">
+					<ul class="sizeMenu pull-right">
+						<li class="listchange">
+							<a class="icons-thumbnail dcolor" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="2" >
+								<i class="mdi mdi-view-list" data-toggle="tooltip" data-placement="bottom" title="iconview"></i>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<div class="middlecenter">
+			<div class="middlecenter-body">
+				<!--文件列表开始 -->
+				<div id="filemanage-f-1" class="icosContainer">
+					<div class="emptyPage user-select-none">
+						<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop" style="font-size:30px;"></i>
+						<p class="emptyPage-text">{lang loading}</p>
 					</div>
 				</div>
 			</div>
 		</div>
-		<div id="middleconMenu">
-			<div class="middlecenter scroll-100 scroll-srcollbars">
-				<div class="middlecenter-body">
-					<div class="middle-groupname middle-groupshink middlecenter-header">
-						<div class="address-wrapper clearfix">
-							<ol class="breadcrumb address">
-								<li class="homesid dcolor">
-									<a href="javascript:;">刷新页面<span class="mdi mdi-power-on"></span></a>
-								</li>
-							</ol>
+		<div id="template_middleicon" style="display:none">
+			<div class="user-select-none scroll-y height-100 pb-40">
+				<div class="js-file-item-tpl clearfix file-grid">
+					<div id="Icoblock_middleicon_{rid}" class="Icoblock file-card" rid="{rid}" flag="{flag}">
+						<div class="icoimgContainer toggleGlow">
+						<img class="Icoblock_icon" tsrc="{img}" loading="lazy" alt="{name}" error="{error}" onerror="jQuery(this).attr('src',jQuery(this).attr('error'))" data-original="index.php?mod=io&op=thumbnail&original=1&path={dpath}" data-download="index.php?mod=io&op=download&path={dpath}" />
 						</div>
-					</div>
-					<!--文件列表开始 -->
-					<div id="filemanage-f-1" class="icosContainer">
-						<div class="emptyPage" id="noticeinfo">
-							<img src="static/image/common/no_list.png">
-							<p class="emptyPage-text">{lang no_file}</p>
+						<div class="name-area">
+							<div class="file-name" id="file_text_{rid}">{name}</div>
 						</div>
+						<a href="javascript:;" class="icoblank_lefttop mdi fs-5 no-meta-tip"></a>
+						<a href="javascript:;" class="icoblank_righttop mdi fs-5 no-meta-tip showrightico"></a>
 					</div>
 				</div>
 			</div>
-			<div id="template_middleicon" style="display:none">
-				<div class="middleicon user-select-none">
-					<div class="js-file-item-tpl clearfix file-grid">
-						<div id="Icoblock_middleicon_{rid}" class="Icoblock file-card" rid="{rid}" flag="{flag}">
-							<div class="icoimgContainer toggleGlow">
-								<img class="Icoblock_icon" tsrc="{img}" title="{name}" error="dzz/images/default/icodefault.png" onerror="jQuery(this).attr('src',jQuery(this).attr('error'))" data-original="index.php?mod=io&op=thumbnail&original=1&path={dpath}" data-download="index.php?mod=io&op=download&path={dpath}"/>
-							</div>
-							<div class="name-area">
-								<div class="file-name" id="file_text_{rid}" title="{name}">{name}</div>
-							</div>
-							<a href="javascript:;" class="icoblank_lefttop mdi fs-5"></a>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div id="template_detaillist" style="display:none">
-				<div class="detaillist filemanage">
-					<div class="paddingright-con js-list-body">
-						<table class="table table-hover table-striped align-middle user-select-none" style="table-layout:fixed;">
-							<thead class="detail_header_tr">
-								<tr>
-									<th width="30px"></th>
-									<th disp="0" class=" detail_header detail_header_0" width="100%">
-										<div class="detail_header_td_div"><span class="detail_header_title">{lang filename}</span>
-										<a class="detail_header_asc detail_header_asc_{asc_0} {show_0}"></a>
-										<div disp="0" class="detail_header_drag"></div>
+		</div>
+		<div id="template_detaillist" style="display:none">
+			<div class="detaillist filemanage">
+				<table class="table align-middle user-select-none" style="table-layout:fixed;margin-bottom:0;">
+					<thead class="detail_header_tr">
+						<tr>
+							<th width="30px" style="padding:0;padding-left:0.5rem;">
+								<div class="detail_header_td_div">
+									<a href="javascript:;" class="select-all mdi mdi-checkbox-blank-outline dcolor fs-5" title="{lang select_all}"></a>
+								</div>
+							</th>
+							<th disp="0" class="table_100 detail_header detail_header_0" width="50%" data-width="50%">
+								<div class="detail_header_td_div">
+									<span class="detail_header_title">{lang filename}</span>
+									<a class="detail_header_asc detail_header_asc_{asc_0} {show_0}"></a>
+								</div>
+							</th>
+							<th disp="1" class=" detail_header detail_header_1" width="15%">
+								<div class="detail_header_td_div">
+									<span class="detail_header_title">{lang big_small}</span>
+									<a class="detail_header_asc detail_header_asc_{asc_1} {show_1}"></a>
+								</div>
+							</th>
+							<th disp="2" class="detail_header detail_header_2" width="15%">
+								<div class="detail_header_td_div">
+									<span class="detail_header_title">{lang type}</span>
+									<a class="detail_header_asc detail_header_asc_{asc_2} {show_2}"></a>
+								</div>
+							</th>
+							<th disp="3" class=" detail_header detail_header_3" width="20%">
+								<div class="detail_header_td_div">
+									<span class="detail_header_title">{lang edit_date}</span>
+									<a class="detail_header_asc detail_header_asc_{asc_3} {show_3}"></a>
+								</div>
+							</th>
+						</tr>
+					</thead>
+				</table>
+				<div class="scroll-y height-100 pb-40">
+					<table class="table table-hover table-striped align-middle user-select-none" style="table-layout:fixed;">
+						<tbody class="js-file-item-tpl">
+							<tr id="Icoblock_detail_{rid}" class="detail_tr Icoblock" rid="{rid}">
+								<td class="detail_item_td " valign="middle" width="30px" style="overflow:hidden;padding:0;padding-left:0.5rem;">
+									<a class="selectbox text-muted mdi mdi-checkbox-blank-outline fs-5" rid="{rid}" title="{lang choose}"></a></td>
+								<td class="detail_item_td table_100" valign="middle" width="50%" data-width="50%" style="overflow:hidden;position:relative">
+									<div class="file-info-col toggleGlow" rid="{rid}">
+										<div class="thumbnail">
+											<img class="detail_item_name_icon" tsrc="{img}" title="{name}" error="dzz/images/default/icodefault.png" onerror="jQuery(this).attr('src',jQuery(this).attr('error'))" data-original="index.php?mod=io&op=thumbnail&original=1&path={dpath}" data-download="index.php?mod=io&op=download&path={dpath}"/>
+										</div>
+										<div class="file-name-wrapper">
+										<div class="filename"><span class="file-name detail_text detail_item_name_text" id="file_text_{rid}">{name}</span></div>
+											<div class="text-muted small file-item-block text-truncate">{fdateline} {fsize}</div>
+										</div>
 									</div>
-									</th>
-									<th disp="1" class=" detail_header detail_header_1 file-item-hide" width="15%">
-										<div class="detail_header_td_div"><span class="detail_header_title">{lang big_small}</span>
-										<a class="detail_header_asc detail_header_asc_{asc_1} {show_1}"></a>
-										<div disp="1" class="detail_header_drag"></div>
+									<div class="hoverTools">
+										<button type="button" class="btn download dcolor" onclick="_filemanage.downAttach('{rid}')"><i class="mdi mdi-download" title="{lang download}"></i></button>
 									</div>
-									</th>
-									<th disp="2" class="detail_header detail_header_2 file-item-hide" width="15%">
-										<div class="detail_header_td_div"><span class="detail_header_title">{lang type}</span>
-											<a class="detail_header_asc detail_header_asc_{asc_2} {show_2}"></a>
-											<div disp="2" class="detail_header_drag" style="float:right"></div>
-										</div>
-									</th>
-									<th disp="3" class=" detail_header detail_header_3 file-item-hide" width="30%">
-										<div class="detail_header_td_div">
-											<span class="detail_header_title">{lang edit_date}</span>
-											<a class="detail_header_asc detail_header_asc_{asc_3} {show_3}"></a>
-										</div>
-									</th>
-								</tr>
-							</thead>
-							<tbody class="js-file-item-tpl">
-								<tr id="Icoblock_detail_{rid}" class="detail_tr Icoblock" rid="{rid}">
-									<td class="detail_item_td " valign="middle" width="30px" style="overflow:hidden;padding:0;padding-left:0.5rem;"><a class="selectbox mdi mdi-checkbox-blank-outline fs-5" rid="{rid}" title="{lang choose}"></a></td>
-									<td class="detail_item_td " valign="middle" width="50%" style="overflow:hidden;position:relative">
-										<div class="file-info-col toggleGlow" rid="{rid}">
-											<div class="thumbnail">
-												<img class="detail_item_name_icon" tsrc="{img}" title="{name}" error="dzz/images/default/icodefault.png" onerror="jQuery(this).attr('src',jQuery(this).attr('error'))" data-original="index.php?mod=io&op=thumbnail&original=1&path={dpath}" data-download="index.php?mod=io&op=download&path={dpath}"/>
-											</div>
-											<div class="file-name-wrapper">
-											<div class="filename"><span class="file-name detail_text detail_item_name_text" id="file_text_{rid}">{name}</span></div>
-												<div class="text-muted small file-item-block text-truncate">{fdateline} {fsize}</div>
-											</div>
-										</div>
-										<div class="hoverTools">
-											<button type="button" class="btn download dcolor" onclick="_filemanage.downAttach('{rid}')"><i class="mdi mdi-download" title="{lang download}"></i></button>
-										</div>
-									</td>
-									<td class="detail_item_td detail_item_td_size file-item-hide" valign="middle" width="15%" style="overflow:hidden">
-										<span title="{fsize}">{fsize}</span>
-									</td>
-									<td class="detail_item_td detail_item_td_type file-item-hide" valign="middle" width="15%" style="overflow:hidden">
-										<span title="{ftype}">{ftype}</span>
-									</td>
-									<td class="detail_item_td detail_item_td_type file-item-hide" valign="middle" width="30%" style="overflow:hidden">
-										<span title="{fdateline}">{fdateline}</span>
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+								</td>
+								<td class="detail_item_td file-item-hide" valign="middle" width="15%" style="overflow:hidden">
+									<span title="{fsize}">{fsize}</span>
+								</td>
+								<td class="detail_item_td file-item-hide" valign="middle" width="15%" style="overflow:hidden">
+									<span title="{ftype}">{ftype}</span>
+								</td>
+								<td class="detail_item_td file-item-hide" valign="middle" width="20%" style="overflow:hidden">
+									<span title="{fdateline}">{fdateline}</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 			</div>
-			<div id="template_toolButton" style="display:none">
-				<div class="yunfile-btnMenu">
-					<a href="javascript:;" type="button" class="btn open single dcolor" data-placement="bottom" data-auto-adapt="true"  onclick="_filemanage.Open('{rid}')" >
-						<i class="mdi mdi-folder-open" data-toggle="tooltip" data-placement="bottom" title="{lang open}" data-original-title="{lang open}"></i>
-					</a>
-					<a href="javascript:;" type="button" class="btn allsave dcolor" data-placement="bottom" onclick="allsave()">
-						<i class="mdi mdi-content-save" data-toggle="tooltip" data-placement="bottom" title="{lang save}"></i>
-					</a>
-					<a href="javascript:;" type="button" class="btn rename single dcolor" onclick="_filemanage.rename('{rid}')">
-						<i class="mdi mdi-pencil" data-toggle="tooltip" data-placement="bottom" title="{lang rechristen}"></i>
-					</a>
-					<a href="javascript:;" type="button" class="btn download single dcolor" onclick="_filemanage.downAttach('{rid}')" >
-						<i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang download}"></i>
-					</a>
-					<a href="javascript:;" type="button" class="btn downpackage multi dcolor" onclick="_filemanage.downpackage('{rid}')" ><i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang downpackage}"></i>
-					</a>
-					<div class="dropdown openwith single nodropdown" style="display: inline-block;">
-						<a href="javascript:;" type="button" class="btn dropdown-toggle more dcolor" data-toggle="dropdown"><i class="mdi mdi mdi-open-in-new" data-toggle="tooltip" data-placement="bottom"  title="{lang openwith}"></i> </a>
-						<ul class="dropdown-menu"></ul>
-					</div>
-					<a href="javascript:;" type="button" class="btn property dcolor" onclick="_filemanage.property('{rid}')"><i class="mdi mdi-sort-variant" data-toggle="tooltip" data-placement="bottom" title="{lang property}"></i>
-					</a>
+		</div>
+		<div id="template_toolButton" style="display:none">
+			<div class="yunfile-btnMenu">
+				<a href="javascript:;" type="button" class="btn open single dcolor" onclick="_filemanage.Open('{rid}')" >
+					<i class="mdi mdi-folder-open" data-toggle="tooltip" data-placement="bottom" title="{lang open} Enter"></i>
+				</a>
+				<a href="javascript:;" type="button" class="btn allsave dcolor" onclick="allsave()">
+					<i class="mdi mdi-content-save" data-toggle="tooltip" data-placement="bottom" title="{lang save}"></i>
+				</a>
+				<a href="javascript:;" type="button" class="btn download downAll any" onclick="_filemanage.downAll('')" >
+					<i class="mdi mdi-download-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang download}"></i>
+				</a>
+				<a href="javascript:;" type="button" class="btn rename single dcolor" onclick="_filemanage.rename('{rid}')">
+					<i class="mdi mdi-pencil" data-toggle="tooltip" data-placement="bottom" title="{lang rechristen}"></i>
+				</a>
+				<a href="javascript:;" type="button" class="btn download single dcolor" onclick="_filemanage.downAttach('{rid}')" >
+					<i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang download}"></i>
+				</a>
+				<a href="javascript:;" type="button" class="btn downpackage multi dcolor" onclick="_filemanage.downpackage('{rid}')" ><i class="mdi mdi-package-down" data-toggle="tooltip" data-placement="bottom" title="{lang downpackage}"></i>
+				</a>
+				<div class="dropdown openwith single nodropdown" style="display: inline-block;">
+					<a href="javascript:;" type="button" class="btn dropdown-toggle more dcolor" data-toggle="dropdown"><i class="mdi mdi mdi-open-in-new" data-toggle="tooltip" data-placement="bottom"  title="{lang openwith}"></i> </a>
+					<ul class="dropdown-menu"></ul>
 				</div>
+				<a href="javascript:;" type="button" class="btn property dcolor" onclick="_filemanage.property('{rid}')"><i class="mdi mdi-sort-variant" data-toggle="tooltip" data-placement="bottom" title="{lang property} Alt+Enter"></i>
+				</a>
 			</div>
-			<div id="template_file" style="display:none">
-				<div class="navtoperate dtheme">
-					<div class="select-toperate">
-					<div class="select-toperate select-toperate-left selectall-box fs-5">
-						<span class="mdi mdi-close dcolor" data-toggle="tooltip" data-placement="bottom" title="{lang close}"></span>
-						<span class="select-all mdi dcolor" title="{lang select_all}"></span>
-						<div class="select-info"></div>
-					</div>
-					<div class="select-toperate select-toperate-center toolButtons">
-						<div class="shareMenu">
-						</div>
-					</div>
-					<div class="select-toperate select-toperate-right">
-						<ul class="sizeMenu">
-						<li><a class="icons-thumbnail dcolor" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="<!--{if $_G['ismobile']}-->2<!--{else}-->4<!--{/if}-->"><i class="mdi mdi-view-list" data-toggle="tooltip" data-placement="bottom" title="iconview"></i></a></li>
-					</ul>
-					</div>
-					</div>
-				</div> 
-			</div>
-			<div id="template_nofile_notice" style="display:none">
-				<div class="emptyPage" id="noticeinfo">
-					<img src="static/image/common/no_list.png">
-					<p class="emptyPage-text">{lang no_file}</p>
-				</div>	
-			</div>
+			<script type="text/javascript" reload="1">
+				jQuery(function () {
+				jQuery('[data-toggle="tooltip"]').tooltip();
+				});
+			</script>
+		</div>
+		<div id="template_nofile_notice" style="display:none">
+			<div class="emptyPage">
+				<img src="static/image/common/no_list.png">
+				<p class="emptyPage-text">{lang no_file}</p>
+			</div>	
 		</div>
 	</div>
 </main>
-<!--头部信息框-->
-<div class="navtopheader">
-</div>
 <div id="contextmenu" style="display: none;"> 
 	<div id="right_ico">
 		<ul class="layui-menu layui-dropdown-menu dropdown-menu show border user-select-none">
 			<li class="layui-menu-item-parent menu-item open" onclick="_filemanage.Open('{rid}');">
-				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-folder-open pe-2"></i>{lang open}</div>
+				<div class="layui-menu-body-title dropdown-item">
+					<i class="mdi mdi-folder-open pe-2"></i>{lang open}
+					<span class="hotkey text-muted">Enter</span>
+				</div>
 			</li>
 			<li class="layui-menu-item-parent menu-item openwith has-submenu">
 				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-open-in-new pe-2"></i>{lang openwith}<i class="layui-icon layui-icon-right"></i></div>
@@ -203,10 +291,13 @@
 				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-download pe-2"></i>{lang download}</div>
 			</li>
 			<li class="layui-menu-item-parent menu-item downpackage" onclick="_filemanage.downpackage('{rid}');">
-				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-download pe-2"></i>{lang downpackage}</div>
+				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-package-down pe-2"></i>{lang downpackage}</div>
 			</li>
 			<li class="layui-menu-item-parent menu-item property" onclick="_filemanage.property('{rid}');">
-				<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-sort-variant pe-2"></i>{lang property}</div>
+				<div class="layui-menu-body-title dropdown-item">
+					<i class="mdi mdi-sort-variant pe-2"></i>{lang property}
+					<span class="hotkey text-muted">Alt+Enter</span>
+				</div>
 			</li>
 		</ul>
 	</div>
@@ -321,10 +412,16 @@
 				<div class="layui-menu-body-title dropdown-item"></div>
 			</li>
 			<li class="menu-item property" onclick="window.location.reload();">
-				<div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-sync pe-2"></span>{lang refresh}</div>
+				<div class="layui-menu-body-title dropdown-item">
+					<span class="mdi mdi-sync pe-2"></span>{lang refresh}
+					<span class="hotkey text-muted">F5</span>
+				</div>
 			</li>
 			<li class="menu-item property" onclick="_filemanage.property('{fid}',1);">
-				<div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-sort-variant pe-2"></span>{lang property}</div>
+				<div class="layui-menu-body-title dropdown-item">
+					<span class="mdi mdi-sort-variant pe-2"></span>{lang property}
+					<span class="hotkey text-muted">Alt+Enter</span>
+				</div>
 			</li>
 		</ul>
 	</div>
@@ -365,24 +462,25 @@
     </div>
   </div>
 </div>
+<div class="bs-pagination-bar dtheme shadow rounded" id="laypage-bar">
+</div>
 <div id="_blank" unselectable="on" onselectstart="return event.srcElement.type== 'text';" style="background: url(&quot;dzz/images/b.gif&quot;); z-index: 10000; width: 100%; height: 100%; margin: 0px; padding: 0px; right: 0px; bottom: 0px; position: absolute; top: 0px; left: 0px; display: none;"></div>
 <iframe id="hideframe" name="hideframe" src="about:blank" frameborder="0" marginheight="0" marginwidth="0" width="0" height="0" allowtransparency="true" style="display:none;z-index:-99999"></iframe>
 <div id="dataContainer" class="hide"></div>
 <script type="text/javascript">
+	// 全局面包屑数组，初始化
+	var crumbList = [
+		{fid: 0, name: '全部文件'}
+	];
 	var centerrightwidth = 0;
-    var getWidthLable = 0;
-    var newgroupgid = '';
 	var sid = '{$_GET['sid']}';
-	var layuiModules = {
-        dropdown: null
-    };
 	var attachextensions = '';
 	var maxfileSize = null;
 	jQuery(document).ready(function(e) {
 		jQuery('[data-toggle="tooltip"]').tooltip();
 		layui.use(function(){
-		  layuiModules.dropdown = layui.dropdown;
-			layuiModules.dropdown.render({
+		  layui.dropdown = layui.dropdown;
+			layui.dropdown.render({
 				elem: document,
 				trigger: 'manual',
 				id: 'right_ico',
@@ -396,7 +494,7 @@
 			});
 		});
 		// 在文件末尾添加举报功能
-		$(document).on('click', '#reportBtn', function() {
+		$(document).on('click', '.report-btn', function() {
 			if (!sid) {
 				showmessage('{lang parameter_error}', 'danger', 3000, 1);
 				return;
@@ -455,24 +553,38 @@
 		});
 		_filemanage.SetMoreButton();
 		_explorer.getConfig(MOD_URL+'&op=json');
-		jQuery(document).on('click', '.breadcrumb li a', function () {
-			var li = jQuery(this).parent();
+		jQuery(document).on('click', '.address-crumb a', function () {
+			var li = jQuery(this).closest('.crumb-item');
+			var idx = li.index(); // 获取当前点击是第几个
 			var fids = li.data('fid');
-			var doss ='filelist';
-			if(li.hasClass('homesid')) {
-				location.href = '{MOD_URL}&sid={$_GET['sid']}';
-				return false;
-			}
-			if (li.hasClass('home')) {
+			var doss = 'filelist';
+			if (li.is(':first-child')) {
 				fids = '';
 				doss = '';
 			}
+
 			_explorer.getRightContent(fids, doss);
-			li.nextAll('li').remove();
-			li.remove();
+			// 裁剪数组，只保留点击位置以及前面的项
+			crumbList = crumbList.slice(0, idx + 1);
+
+			// 重新渲染整个面包屑
+			renderCrumb();
 			return false;
 		});
 	});
+	function renderCrumb() {
+		var ul = jQuery('.address-crumb');
+		ul.empty();
+		var html = '';
+		for(var i = 0; i < crumbList.length; i++){
+			var item = crumbList[i];
+			html += '<li class="crumb-item" data-fid="'+ item.fid +'">';
+			html += '<a href="javascript:;" class="dcolor">'+ item.name +'</a>';
+			html += '<i class="mdi mdi-chevron-right text-muted"></i>';
+			html += '</li>';
+		}
+		ul.html(html);
+	}
 </script> 
 <script type="text/javascript" src="{MOD_PATH}/scripts/explorer.js?{VERHASH}"></script>
 <script type="text/javascript" src="{MOD_PATH}/scripts/filemanage.js?{VERHASH}"></script>

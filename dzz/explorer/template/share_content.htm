@@ -16,7 +16,7 @@
 		'order':'desc'
     };
 	jQuery(document).ready(function(e) {
-	  layuiModules.table.render({
+	  layui.table.render({
 		elem: '#table',
 		url: '{MOD_URL}&op=share&do=filelist&ajaxdata=json',
 		toolbar: '#toolbar',
@@ -53,12 +53,12 @@
             checkStatusBtn(this.id);
         }
 	  });
-      layuiModules.table.on('checkbox(table)', function(obj){
+      layui.table.on('checkbox(table)', function(obj){
         checkStatusBtn(obj.config.id);
 	});
     //头工具栏事件
-	layuiModules.table.on('toolbar(table)', function(obj){
-		var checkStatus = layuiModules.table.checkStatus(obj.config.id);
+	layui.table.on('toolbar(table)', function(obj){
+		var checkStatus = layui.table.checkStatus(obj.config.id);
 		var data = checkStatus.dataCache;
 		switch(obj.event){
             case 'getCheckData':
@@ -138,14 +138,14 @@
         };
     });
     //监听工具条
-	layuiModules.table.on('tool(table)', function(obj){
+	layui.table.on('tool(table)', function(obj){
         var data = obj.dataCache;
         if(obj.event === 'view'){
 			window.open(data.sharelink);
             return false;
         } else if(obj.event === 'more'){
             // 更多 - 下拉菜单
-            layuiModules.dropdown.render({
+            layui.dropdown.render({
                 elem: this,
                 show: true,
                 className:'lyear-dropdown dropdown-menu show border',
@@ -235,15 +235,15 @@
         }
     });
     //触发排序事件 
-	layuiModules.table.on('sort(table)', function(obj){
+	layui.table.on('sort(table)', function(obj){
         search_data.sort = obj.field;
         search_data.order = obj.type;
-        layuiModules.table.reloadData('table', {
+        layui.table.reloadData('table', {
             initSort: obj,
             where: search_data
         });
 	});
-    layuiModules.table.on('rowDouble(table)', function(obj){
+    layui.table.on('rowDouble(table)', function(obj){
         showDataTemplate(obj);
     });
     function showDataTemplate(obj) {
@@ -267,6 +267,6 @@
     }
 });
 function tablereload(){
-    layuiModules.table.reloadData('table');
+    layui.table.reloadData('table');
 }
 </script>

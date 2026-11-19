@@ -1523,4 +1523,5 @@ $lang = [
     'search_results_found' => '搜索到',
     'filestats' => '文件统计',
     'property_info_size' => '{fsize}&nbsp;({size}&nbsp;字节)',
+    'open_browser' => '浏览器打开',
 ];

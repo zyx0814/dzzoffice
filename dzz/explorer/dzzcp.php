@@ -55,8 +55,10 @@ if ($do == 'deleteIco') {//删除文件到回收站
     $bzrid = isset($_GET['rid']) ? $_GET['rid'] : '';
     $bz = isset($_GET['bz']) ? trim($_GET['bz']) : '';
     $paths = [];
-    foreach ($rids as $rid) {
-        $paths[] = dzzdecode($rid);
+    if (is_array($rids)) {
+        foreach ($rids as $rid) {
+            $paths[] = dzzdecode($rid);
+        }
     }
     $copytype = isset($_GET['copytype']) ? intval($_GET['copytype']) : 1;
     $return = C::t('resources_clipboard')->insert_data($paths, $copytype, $bz);

@@ -27,35 +27,34 @@
                 <div class="dropdown-type row mb-3 clearfix" data-type="type">
                     <label class="col-sm-2">{lang type}</label>
                     <div class="col-sm-10 position-relative">
-                    <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown"><span class="anytime">{lang unlimited}</span></button>
-                    <input type="hidden" name="moresearch_filetype" value=""/>
-                    <ul class="dropdown-menu search_type" aria-labelledby="dropdownMenu1">
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="all">{lang unlimited}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="image">{lang pictures_photos}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="pdf">PDF</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="document">{lang type_attach}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="excel">{lang spreadsheet}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="ppt">{lang power_point}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="video">{lang type_video}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="folder">{lang typename_folder}</a>
-                        </li>
-                    </ul>
-                    
+                        <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown"><span class="anytime">{lang unlimited}</span></button>
+                        <input type="hidden" name="moresearch_filetype" value=""/>
+                        <ul class="dropdown-menu search_type" aria-labelledby="dropdownMenu1">
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="all">{lang unlimited}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="image">{lang pictures_photos}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="pdf">PDF</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="document">{lang type_attach}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="excel">{lang spreadsheet}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="ppt">{lang power_point}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="video">{lang type_video}</a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="javascript:;" data-val="folder">{lang typename_folder}</a>
+                            </li>
+                        </ul>
                     </div> 
                     <button type="button" class="close btn-close" aria-label="Close" style="position:absolute;right:10px;"></button>
                 </div>
@@ -157,82 +156,6 @@
             </div>
         </div>
     </div>
-</div>
-<div class="header-toggle">
-	<ul class="sizeMenu pull-right">
-        <li class="listchange">
-        	<a class="icons-thumbnail dcolor" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="4" >
-        		<i class="mdi mdi-view-list" data-toggle="tooltip" data-placement="bottom" title="iconview"></i>
-        	</a>
-        </li>
-        <li class="rightswitch">
-        	<a href="javascript:;" class="toggRight dcolor">
-        		<i class="mdi mdi-information" data-toggle="tooltip" data-placement="bottom"></i>
-        	</a>
-        </li>
-    </ul>
-	<div class="new-buildMenu">
-        <div class="dropdown newMenu">
-            <button type="button" class="btn btn-cricular dropdown-toggle" data-toggle="dropdown">{lang new_and_upload}</button>
-            <ul class="dropdown-menu" role="menu">
-                <li role="presentation" class="js-newfolder folderPermMust">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newFolder')" role="menuitem">
-                        <span class="mdi mdi-folder filee-icon filee-folder"></span>
-                        <span class="file-text">{lang default_folder_name}</span></a>
-                </li>
-                <li role="separator" class="dropdown-divider"></li>
-                <li class="yunfile-upload js-upload-file"><a class="dropdown-item" href="javascript:;">
-                    <span class="mdi mdi-upload filee-icon filee-upload"></span>
-                    <span class="file-text">{lang uploadfile}</span>
-                    <input type="file" name="files[]" id="wangpan-upload-file" class="wangpan-upload-file" multiple="" data-uploadtype="file"></a>
-                </li>
-                <li class="yunfile-upload js-upload-folder"><a class="dropdown-item" href="javascript:;">
-                    <span class="mdi mdi-folder filee-icon filee-folder"></span>
-                    <span class="file-text">{lang uploadfolder}</span>
-                    <input type="file" name="files[]" multiple="" webkitdirectory="" value="" id="wangpan-upload-folder" class="wangpan-upload-file" data-uploadtype="folder"></a>
-                </li>
-                <li role="separator" class="dropdown-divider"></li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newLink')" role="menuitem">
-                        <span class="mdi mdi-web filee-icon filee-language"></span>
-                        <span class="file-text">{lang newlink}</span>
-                    </a>
-                </li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newTxt')" role="menuitem">
-                        <span class="mdi mdi-file filee-icon filee-file"></span>
-                        <span class="file-text">{lang extname_txt}</span>
-                    </a>
-                </li>
-                <li role="separator" class="dropdown-divider"></li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newDoc')" role="menuitem">
-                        <span class="filee-icon mdi mdi-file-word filee-file-text"></span>
-                        <span class="file-text">{lang word_document}</span>
-                    </a>
-                </li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newExcel')" role="menuitem">
-                        <span class="mdi mdi-file-excel filee-icon filee-file-excel"></span>
-                        <span class="file-text">{lang excel_document}</span>
-                    </a>
-                </li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newPowerPoint')" role="menuitem">
-                        <span class="mdi mdi-file-compare filee-icon filee-file-ppt"></span>
-                        <span class="file-text">{lang ppt_document}</span>
-                    </a>
-                </li>
-                <li role="presentation">
-                    <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newpdf')" role="menuitem">
-                        <span class="mdi mdi-file-pdf-box filee-icon filee-file-pdf"></span>
-                        <span class="file-text">{lang pdf_document}</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
-
 </div>
 <script type="text/javascript">
 	$(function () {

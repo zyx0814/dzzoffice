@@ -28,6 +28,9 @@ if ($share['times'] && $share['times'] <= $share['count']) {
 if ($share['status'] == -3) {
     exit(json_encode(['error' => lang('share_file_deleted')]));
 }
+if ($share['password'] && (dzzdecode($share['password']) != authcode($_G['cookie']['pass_' . $sid]))) {
+    exit(json_encode(['error' => lang('extract_wrong_password')]));
+}
 $filepaths = $share['filepath'];
 $rids = explode(',', $filepaths);
 $create = 0;

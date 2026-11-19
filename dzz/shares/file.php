@@ -41,7 +41,7 @@ if ($share['password'] && (dzzdecode($share['password']) != authcode($_G['cookie
     ];
     if ($_GET['passwordsubmit']) {
         if ($_GET['password'] != dzzdecode($share['password'])) {
-            exit(json_encode(['error' => '密码不正确，请重试']));
+            exit(json_encode(['error' => lang('extract_wrong_password')]));
         }
         dsetcookie('pass_' . $sid, authcode($_GET['password'], 'ENCODE'));
         exit(json_encode(['success' => true]));
@@ -70,7 +70,7 @@ if ($share['perm']) {
         $rename = 1;
     }
 }
-$fdateline = dgmdate($share['dateline'], 'Y-m-d');
+$fdateline = dgmdate($share['dateline'], 'Y-m-d H:i');
 $expireday = getexpiretext($share['endtime']);
 $perpage = isset($_GET['perpage']) ? intval($_GET['perpage']) : 100;//默认每页条数
 $page = empty($_GET['page']) ? 1 : intval($_GET['page']);//页码数
@@ -304,7 +304,6 @@ if ($page > 1) {
 //返回数据
 $return = [
     'fid' => 'f-1',
-    'total' => $total,
     'data' => $data ?: [],
     'foldername' => $foldername ?: '',
     'folderid' => $folder['fid'] ?: '0',
@@ -325,6 +324,7 @@ $return = [
         'views' => $share['views'] ?: '1',
         'downs' => $share['downs'],
         'img' => $share['img'],
+        'uid' => $share['uid'],
     ],
     'param' => [
         'disp' => $disp,

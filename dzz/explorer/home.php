@@ -23,7 +23,7 @@ if ($folderinfo = C::t('folder')->fetch_folderinfo_by_fid($fid)) {
         showmessage('no_privilege', dreferer());
     }
     $folderpatharr = getpath($folderinfo['path']);
-    $folderpathstr = implode('\\', $folderpatharr);
+    $folderpathstr = str_replace('\\', '\\\\', implode('\\', $folderpatharr));
     //统计打开次数
     if ($rid = C::t('resources')->fetch_rid_by_fid($fid)) {
         $setarr = [

@@ -250,6 +250,7 @@ function show_more_search_condition(e) {
 
     if (jQuery('.dropdown-width').is(":hidden")) {
         jQuery('.dropdown-width').show();
+        $('.dropdown-width .btn-close').css('position', 'absolute');
 		dropdown_off();
     } else {
         jQuery('.dropdown-width').hide();
@@ -591,7 +592,8 @@ function execute_search() {
     }
     querystr = querystr.substr(0, querystr.length - 1);
     var requeststr = encodeURIComponent(querystr);
-    location.hash = '#searchFile&sid=search&searchtype=' + requeststr;
+    var filemanage = _filemanage.cons[_filemanage.winid];
+    location.hash = '#searchFile&sid=search&iconview=' + filemanage.view + '&perpage=' + filemanage.perpage + '&searchtype=' + requeststr;
 }
 
 //重置函数

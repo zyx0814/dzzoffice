@@ -60,7 +60,7 @@
     });
 
 	jQuery(document).ready(function(e) {
-	  layuiModules.table.render({
+	  layui.table.render({
 		elem: '#table',
 		url: '{MOD_URL}&op=groupmanage&do=filelist&ajaxdata=json',
 		toolbar: '#toolbar',
@@ -113,12 +113,12 @@
             });
         },
 	  });
-      layuiModules.table.on('checkbox(table)', function(obj){
+      layui.table.on('checkbox(table)', function(obj){
         checkStatusBtn(obj.config.id);
     });
     //头工具栏事件
-	layuiModules.table.on('toolbar(table)', function(obj){
-		var checkStatus = layuiModules.table.checkStatus(obj.config.id);
+	layui.table.on('toolbar(table)', function(obj){
+		var checkStatus = layui.table.checkStatus(obj.config.id);
 		var data = checkStatus.dataCache;
 		switch(obj.event){
             case 'getCheckData':
@@ -174,7 +174,7 @@
                             }
                         }
                         layer.msg(msg, {offset:'10px'});
-                        layuiModules.table.reloadData('table');
+                        layui.table.reloadData('table');
                         return false;
                     },'json').fail(function() {
                         layer.msg('{lang do_failed}', {offset:'10px'});
@@ -182,7 +182,7 @@
                 });
 			break;
             case 'get':
-            layuiModules.table.reloadData('table', {
+            layui.table.reloadData('table', {
                 where: search_data,
                 page: {
                     curr: 1
@@ -191,7 +191,7 @@
             break; 
         };
     });
-    layuiModules.table.on('edit(table)', function(obj){
+    layui.table.on('edit(table)', function(obj){
         jQuery.post('{MOD_URL}&op=groupmanage&do=folder_maxspacesize', {'orgid': obj.data.orgid,maxspacesize:obj.data.maxspacesize},function(json){
         if(json['success']){
             showmessage('空间大小设置成功', 'success', '3000', 1);
@@ -207,7 +207,7 @@
             showmessage('{lang do_failed}', 'danger',3000,1);
         });
     });
-    layuiModules.form.on('switch(sexDemo)', function(obj) {
+    layui.form.on('switch(sexDemo)', function(obj) {
 		var diron = obj.elem.checked ? 1 : 0;
         jQuery.post('{MOD_URL}&op=groupmanage&do=groupmanage', {'gid': this.value,'diron':diron},function(json){
         if(json['success']){
@@ -220,17 +220,17 @@
                 showmessage('{lang error}', 'danger', '3000', 1);
             }
             obj.elem.checked = !obj.elem.checked;
-            layuiModules.form.render('checkbox');
+            layui.form.render('checkbox');
         }
         },'json')
         .fail(function() {
             showmessage('{lang do_failed}', 'danger',3000,1);
             obj.elem.checked = !obj.elem.checked;
-            layuiModules.form.render('checkbox');
+            layui.form.render('checkbox');
         });
     });
     //监听工具条
-	layuiModules.table.on('tool(table)', function(obj){
+	layui.table.on('tool(table)', function(obj){
         var data = obj.dataCache;
         if(obj.event === 'view'){
             var hash = "#group&gid=" + data.orgid;
@@ -258,19 +258,19 @@
         }
     });
     //触发排序事件 
-	layuiModules.table.on('sort(table)', function(obj){
+	layui.table.on('sort(table)', function(obj){
         if(obj.field == 'usernum' || obj.field == 'creater') {
             layer.msg('该排序结果为前端根据当前页数据进行排序', {offset:'10px'});
         } else {
             search_data.sort = obj.field;
             search_data.order = obj.type;
-            layuiModules.table.reloadData('table', {
+            layui.table.reloadData('table', {
                 initSort: obj,
                 where: search_data
             });
         }
 	});
-    layuiModules.table.on('rowDouble(table)', function(obj){
+    layui.table.on('rowDouble(table)', function(obj){
         showDataTemplate(obj);
     });
     function executedynamisc_search() {
@@ -278,7 +278,7 @@
         search_data.orgname = $('#orgname').val();
         search_data.startdate = $('#selectDate').val();
         search_data.enddate = $('#selectDate1').val();
-        layuiModules.table.reloadData('table', {
+        layui.table.reloadData('table', {
             initSort: {
                 field: search_data.sort,
                 type: search_data.order

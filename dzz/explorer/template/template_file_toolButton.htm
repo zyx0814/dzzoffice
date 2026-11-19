@@ -1,43 +1,199 @@
 <div class="yunfile-btnMenu">
-    <a href="javascript:;" type="button" class="btn open single dcolor" data-placement="bottom" data-auto-adapt="true" onclick="_filemanage.Open('{rid}')"><i class="mdi mdi-folder-open" data-toggle="tooltip" data-placement="bottom" title="{lang open}" data-original-title="{lang open}"></i> </a>
+    <a href="javascript:;" type="button" class="btn open single dcolor" data-placement="bottom" data-auto-adapt="true" onclick="_filemanage.Open('{rid}')">
+        <i class="mdi mdi-folder-open" data-toggle="tooltip" data-placement="bottom" title="{lang open} Enter"></i>
+    </a>
     <div class="dropdown openwith single nodropdown" style="display: inline-block;">
         <a href="javascript:;" type="button" class="btn dropdown-toggle more dcolor" data-toggle="dropdown"><i class="mdi mdi-open-in-new" data-toggle="tooltip" data-placement="bottom" title="{lang openwith}"></i> </a>
         <ul class="dropdown-menu"></ul>
     </div>
-    <a href="javascript:;" type="button" class="btn download single dcolor" onclick="_filemanage.downAttach('{rid}')"><i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang download}"></i></a>
-    <a href="javascript:;" type="button" class="btn downpackage multi dcolor" onclick="_filemanage.downpackage('{rid}')"><i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang downpackage}"></i></a>
-    <a href="javascript:;" type="button" class="btn rename single dcolor" onclick="_filemanage.rename('{rid}')"><i class="mdi mdi-pencil" data-toggle="tooltip" data-placement="bottom" title="{lang rename}"></i></a>
-    <a href="javascript:;" type="button" class="btn delete dcolor" onclick="_filemanage.delIco('{rid}')"><i class="mdi mdi-delete" data-toggle="tooltip" data-placement="bottom" title="{lang delete}"></i></a>
-    <a href="javascript:;" type="button" class="btn copy dcolor" onclick="_filemanage.copy('{rid}')"><i class="mdi mdi-file-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang copy}"></i></a>
-    <a href="javascript:;" type="button" class="btn copy clone dcolor" onclick="_filemanage.copy('{rid}','{fid}')"><i class="mdi mdi-file-document-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang clone}"></i></a>
-    <a href="javascript:;" type="button" class="btn cut dcolor" onclick="_filemanage.cut('{rid}')"><i class="mdi mdi-content-cut" data-toggle="tooltip" data-placement="bottom" title="{lang cut}"></i></a>
-    <a href="javascript:;" type="button" class="btn paste dcolor" onclick="_filemanage.paste('{fid}')"><i class="mdi mdi-clipboard-file" data-toggle="tooltip" data-placement="bottom" title="{lang paste}"></i></a>
-    <a href="javascript:;" type="button" class="btn perm dcolor single" onclick="_filemanage.perm('{fid}','{rid}')"><i class="mdi mdi-lock" data-toggle="tooltip" data-placement="bottom" title="{lang perm}"></i> </a>
-    <a href="javascript:;" type="button" class="btn share dcolor" onclick="_filemanage.share('{rid}')"><i class="mdi mdi-share-variant" data-toggle="tooltip" data-placement="bottom" title="{lang share}"></i> </a>
-    <a href="javascript:;" type="button" class="btn collect dcolor" onclick="_filemanage.collect('{rid}')"><i class="mdi mdi-star" data-toggle="tooltip" data-placement="bottom" title="{lang collect}"></i></a>
-    <a href="javascript:;" type="button" class="btn history single onlyfolder dcolor" onclick="_filemanage.history('{rid}')"><i class="mdi mdi-file-clock" data-toggle="tooltip" data-placement="bottom" title="{lang history_revision}"></i> </a>
-    <a href="javascript:;" type="button" class="btn dynamic single dcolor" onclick="_filemanage.dynamic('{rid}')"><i class="mdi mdi-comment-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang dynamic}"></i></a>
+    <a href="javascript:;" type="button" class="btn download single dcolor" onclick="_filemanage.downAttach('{rid}')">
+        <i class="mdi mdi-download" data-toggle="tooltip" data-placement="bottom" title="{lang download}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn downpackage multi dcolor" onclick="_filemanage.downpackage('{rid}')">
+        <i class="mdi mdi-package-down" data-toggle="tooltip" data-placement="bottom" title="{lang downpackage}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn rename single dcolor" onclick="_filemanage.rename('{rid}')">
+        <i class="mdi mdi-pencil" data-toggle="tooltip" data-placement="bottom" title="{lang rename} F2"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn copy onlyone dcolor" onclick="_filemanage.copy('{rid}')">
+        <i class="mdi mdi-file-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang copy} Ctrl+C"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn cut onlyone dcolor" onclick="_filemanage.cut('{rid}')">
+        <i class="mdi mdi-content-cut" data-toggle="tooltip" data-placement="bottom" title="{lang cut} Ctrl+X"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn paste onlyone dcolor" onclick="_filemanage.paste('{fid}')">
+        <i class="mdi mdi-clipboard-file" data-toggle="tooltip" data-placement="bottom" title="{lang paste} Ctrl+V"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn delete onlyone dcolor" onclick="_filemanage.delIco('{rid}')">
+        <i class="mdi mdi-delete" data-toggle="tooltip" data-placement="bottom" title="{lang delete} Delete"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn copy clone onlyone dcolor" onclick="_filemanage.copy('{rid}','{fid}')">
+        <i class="mdi mdi-file-document-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang clone}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn perm dcolor single" onclick="_filemanage.perm('{fid}','{rid}')">
+        <i class="mdi mdi-lock" data-toggle="tooltip" data-placement="bottom" title="{lang perm}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn share onlyone dcolor" onclick="_filemanage.share('{rid}')">
+        <i class="mdi mdi-share-variant" data-toggle="tooltip" data-placement="bottom" title="{lang share}"></i> 
+    </a>
+    <a href="javascript:;" type="button" class="btn collect onlyone dcolor" onclick="_filemanage.collect('{rid}')">
+        <i class="mdi mdi-star" data-toggle="tooltip" data-placement="bottom" title="{lang collect}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn history single onlyfolder dcolor" onclick="_filemanage.history('{rid}')">
+        <i class="mdi mdi-file-clock" data-toggle="tooltip" data-placement="bottom" title="{lang history_revision}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn dynamic single dcolor" onclick="_filemanage.dynamic('{rid}')">
+        <i class="mdi mdi-comment-multiple" data-toggle="tooltip" data-placement="bottom" title="{lang dynamic}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn RecoverFile onlyone dcolor" onclick="_filemanage.RecoverFile()">
+        <i class="mdi mdi-rotate-left" data-toggle="tooltip" data-placement="bottom" title="{lang recoverfile}{lang typename_attach}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn finallyDelete onlyone dcolor" onclick="_filemanage.finallyDelete()">
+        <i class="mdi mdi-delete" data-toggle="tooltip" data-placement="bottom" title="{lang completely_cancel}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn recoverall any dcolor" onclick="_filemanage.recoverAll()">
+        <i class="mdi mdi-rotate-left" data-toggle="tooltip" data-placement="bottom" title="{lang recover_all_file}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn deleteall any dcolor" onclick="_filemanage.deleteAll()">
+        <i class="mdi mdi-delete" data-toggle="tooltip" data-placement="bottom" title="{lang finallydelete_all_file}"></i>
+    </a>
+    <a href="javascript:;" type="button" class="btn property dcolor" onclick="_filemanage.property('{rid}')">
+        <i class="mdi mdi-sort-variant" data-toggle="tooltip" data-placement="bottom" title="{lang property} Alt+Enter"></i>
+    </a>
 </div>
 <div class="yunfile-moreMenu">
     <div class="dropdown nodropdown">
-        <a href="javascript:;" type="button" class="btn dropdown-toggle more dcolor" data-toggle="dropdown"><i class="mdi mdi-dots-vertical" data-toggle="tooltip" data-placement="bottom"  title="{lang more}"></i></a>
+        <a href="javascript:;" type="button" class="btn dropdown-toggle more dcolor" data-toggle="dropdown">
+            <i class="mdi mdi-dots-vertical" data-toggle="tooltip" data-placement="bottom"  title="{lang more}"></i>
+        </a>
         <ul class="dropdown-menu">
-            <li class="open single"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.Open('{rid}')"><i class="mdi mdi-folder-open"></i><span class="file-text">{lang open}</span></a></li>
-            <li class="openwith single"><a href="javascript:;" class="dropdown-item" onclick="_filemanage.setOpenDefault('{rid}')"><i class="mdi mdi-open-in-new"></i><span class="file-text">{lang set_default_open}</span></a></li>
-            <li class="rename single"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.rename('{rid}')"><i class="mdi mdi-pencil"></i><span class="file-text">{lang rename}</span></a></li>
-            <li class="copy"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.copy('{rid}')"><i class="mdi mdi-file-multiple"></i><span class="file-text">{lang copy}</span></a></li>
-            <li class="copy clone"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.copy('{rid}','{fid}')"><i class="mdi mdi-file-document-multiple"></i><span class="file-text">{lang clone}</span></a></li>
-            <li class="cut"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.cut('{rid}')"><i class="mdi mdi-content-cut"></i><span class="file-text">{lang cut}</span></a></li>
-            <li class="paste"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.paste('{fid}')"><i class="mdi mdi-clipboard-file"></i><span class="file-text">{lang paste}</span></a></li>
-            <li class="download single"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.downAttach('{rid}')"><i class="mdi mdi-download"></i><span class="file-text">{lang download}</span></a></li>
-            <li class="downpackage multi"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.downpackage('{rid}')"><i class="mdi mdi-package-down"></i><span class="file-text">{lang downpackage}</span></a></li>
-            <li class="delete"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.delIco('{rid}')"><i class="mdi mdi-delete"></i><span class="file-text">{lang delete}</span></a></li>
-            <li class="perm single"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.perm('{fid}','{rid}')"><i class="mdi mdi-lock"></i><span class="file-text">{lang perm}</span></a></li>
-            <li class="share"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.share('{rid}')"><i class="mdi mdi-share-variant"></i><span class="file-text">{lang share}</span></a></li>
-            <li class="collect"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.collect('{rid}')"><i class="mdi mdi-star"></i><span class="file-text">{lang collect}</span></a></li>
-            <li class="history single onlyfolder"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.history('{rid}')"><i class="mdi mdi-file-clock"></i><span class="file-text">{lang history_revision}</span></a></li>
-            <li class="dynamic single"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.dynamic('{rid}')"><i class="mdi mdi-comment-multiple"></i><span class="file-text">{lang dynamic}</span></a></li>
-            <li class="property"><a class="dropdown-item" href="javascript:;" onclick="_filemanage.property('{rid}')"><i class="mdi mdi-sort-variant"></i><span class="file-text">{lang property}</span></a></li>
+            <li class="open single">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.Open('{rid}')">
+                    <i class="mdi mdi-folder-open"></i>
+                    <span class="file-text">{lang open}</span>
+                    <span class="hotkey text-muted">Enter</span>
+                </a>
+            </li>
+            <li class="openwith single">
+                <a href="javascript:;" class="dropdown-item" onclick="_filemanage.setOpenDefault('{rid}')">
+                    <i class="mdi mdi-open-in-new"></i>
+                    <span class="file-text">{lang set_default_open}</span>
+                </a>
+            </li>
+            <li class="download single">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.downAttach('{rid}')">
+                    <i class="mdi mdi-download"></i>
+                    <span class="file-text">{lang download}</span>
+                </a>
+            </li>
+            <li class="downpackage multi">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.downpackage('{rid}')">
+                    <i class="mdi mdi-package-down"></i>
+                    <span class="file-text">{lang downpackage}</span>
+                </a>
+            </li>
+            <li class="rename single">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.rename('{rid}')">
+                    <i class="mdi mdi-pencil"></i>
+                    <span class="file-text">{lang rename}</span>
+                    <span class="hotkey text-muted">F2</span>
+                </a>
+            </li>
+            <li class="copy onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.copy('{rid}')">
+                    <i class="mdi mdi-file-multiple"></i>
+                    <span class="file-text">{lang copy}</span>
+                    <span class="hotkey text-muted">Ctrl+C</span>
+                </a>
+            </li>
+            <li class="cut onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.cut('{rid}')">
+                    <i class="mdi mdi-content-cut"></i>
+                    <span class="file-text">{lang cut}</span>
+                    <span class="hotkey text-muted">Ctrl+X</span>
+                </a>
+            </li>
+            <li class="paste onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.paste('{fid}')">
+                    <i class="mdi mdi-clipboard-file"></i>
+                    <span class="file-text">{lang paste}</span>
+                    <span class="hotkey text-muted">Ctrl+V</span>
+                </a>
+            </li>
+            <li class="delete onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.delIco('{rid}')">
+                    <i class="mdi mdi-delete"></i>
+                    <span class="file-text">{lang delete}</span>
+                    <span class="hotkey text-muted">Del</span>
+                </a>
+            </li>
+            <li class="copy clone onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.copy('{rid}','{fid}')">
+                    <i class="mdi mdi-file-document-multiple"></i>
+                    <span class="file-text">{lang clone}</span>
+                </a>
+            </li>
+            <li class="perm single">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.perm('{fid}','{rid}')">
+                    <i class="mdi mdi-lock"></i>
+                    <span class="file-text">{lang perm}</span>
+                </a>
+            </li>
+            <li class="share onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.share('{rid}')">
+                    <i class="mdi mdi-share-variant"></i>
+                    <span class="file-text">{lang share}</span>
+                </a>
+            </li>
+            <li class="collect onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.collect('{rid}')">
+                    <i class="mdi mdi-star"></i>
+                    <span class="file-text">{lang collect}</span>
+                </a>
+            </li>
+            <li class="history single onlyfolder">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.history('{rid}')">
+                    <i class="mdi mdi-file-clock"></i>
+                    <span class="file-text">{lang history_revision}</span>
+                </a>
+            </li>
+            <li class="dynamic single">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.dynamic('{rid}')">
+                    <i class="mdi mdi-comment-multiple"></i>
+                    <span class="file-text">{lang dynamic}</span>
+                </a>
+            </li>
+            <li class="RecoverFile onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.RecoverFile()">
+                    <i class="mdi mdi-rotate-left"></i>
+                    <span class="file-text">{lang recoverfile}{lang typename_attach}</span>
+                </a>
+            </li>
+            <li class="finallyDelete onlyone">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.finallyDelete()">
+                    <i class="mdi mdi-delete"></i>
+                    <span class="file-text">{lang completely_cancel}</span>
+                </a>
+            </li>
+            <li class="recoverall any">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.recoverAll()">
+                    <i class="mdi mdi-rotate-left"></i>
+                    <span class="file-text">{lang recover_all_file}</span>
+                </a>
+            </li>
+            <li class="deleteall any">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.deleteAll()">
+                    <i class="mdi mdi-delete"></i>
+                    <span class="file-text">{lang finallydelete_all_file}</span>
+                </a>
+            </li>
+            <li class="property">
+                <a class="dropdown-item" href="javascript:;" onclick="_filemanage.property('{rid}')">
+                    <i class="mdi mdi-sort-variant"></i>
+                    <span class="file-text">{lang property}</span>
+                    <span class="hotkey text-muted">Alt+Enter</span>
+                </a>
+            </li>
         </ul>
     </div>
 </div>

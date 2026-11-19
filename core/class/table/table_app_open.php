@@ -89,6 +89,7 @@ class table_app_open extends dzz_table {
                         $value['feature'] = $app['feature'];
                         $value['group'] = $app['group'];
                         $value['url'] = $app['url'];
+                        $value['open'] = $app['open'];
                         $ext_all[] = $value;
                     }
                 }

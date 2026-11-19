@@ -1,19 +1,11 @@
-<div id="searchFile" class="middlecenter scroll-100 scroll-srcollbars">
+<div id="searchFile" class="middlecenter">
     <!--文件列表开始 -->
-    <div id="filemanage-search" class="loadingmiddlecon"></div>
-</div>
-<!--头部信息框结束-->
-<div id="template_middleicon" style="display:none">
-    <!--{template template_file_middleicon}-->
+    <div id="filemanage-search" class="loadingmiddlecon">
+        <!--{template loadingmiddlecon}-->
+    </div>
 </div>
 <div id="template_detaillist" style="display:none">
     <!--{template template_file_detaillist_search}-->
-</div>
-<div id="template_toolButton" style="display:none">
-    <!--{template template_file_toolButton}-->
-</div>
-<div id="template_file" style="display:none">
-    <!--{template template_file_navtopfile}-->
 </div>
 <div id="template_nofile_notice" style="display:none">
     <!--{template noFilePage-search}-->
@@ -24,9 +16,11 @@
     $(document).ready(function (e) {
         var hash = location.hash;
         var id = _explorer.getUrlParam(hash);
+        $('.referer_path').val("");
+        $('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang search_result}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
         id = id.replace(/#searchFile/, '&op=searchFile&do=filelist');
         _filemanage.getData(_explorer.appUrl + id);
-        var searchstr = hash.replace(/#searchFile&sid=search/, '');
+        var searchstr = hash.replace(/#searchFile&sid=search/, '').replace(/&perpage\=\w*(&|$)/, '&').replace(/&iconview\=\d/ig, '');
         searchstr = searchstr.replace(/&searchtype=/, '');
         var searchval = decodeURIComponent(searchstr);
         searchjson = {
@@ -43,7 +37,4 @@
         };
         setSearchval(searchval);
     })
-    jQuery('.middlecenter').on('resize', function (e) {
-        console.log('.middlecenter resize');
-    });
 </script>

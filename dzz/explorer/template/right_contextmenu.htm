@@ -1,7 +1,10 @@
 <div id="right_ico">
     <ul class="layui-menu layui-dropdown-menu dropdown-menu show border user-select-none">
         <li class="layui-menu-item-parent menu-item open" onclick="_filemanage.Open('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-folder-open pe-2"></i>{lang open}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-folder-open pe-2"></i>{lang open}
+                <span class="hotkey text-muted">Enter</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item openwith has-submenu">
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-open-in-new pe-2"></i>{lang openwith}<i class="layui-icon layui-icon-right"></i></div>
@@ -17,7 +20,7 @@
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-download pe-2"></i>{lang download}</div>
         </li>
         <li class="layui-menu-item-parent menu-item downpackage" onclick="_filemanage.downpackage('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-download pe-2"></i>{lang downpackage}</div>
+            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-package-down pe-2"></i>{lang downpackage}</div>
         </li>
         <li class="layui-menu-item-parent menu-item share" onclick="_filemanage.share('{rid}');">
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-share-variant pe-2"></i>{lang share}</div>
@@ -26,19 +29,34 @@
             <div class="layui-menu-body-title dropdown-item"></div>
         </li>
         <li class="layui-menu-item-parent menu-item copy" onclick="_filemanage.copy('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-file-multiple pe-2"></i>{lang copy}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-file-multiple pe-2"></i>{lang copy}
+                <span class="hotkey text-muted">Ctrl+C</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item cut" onclick="_filemanage.cut('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-content-cut pe-2"></i>{lang cut}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-content-cut pe-2"></i>{lang cut}
+                <span class="hotkey text-muted">Ctrl+X</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item paste" onclick="_filemanage.paste('{fid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-clipboard-file pe-2"></i>{lang paste}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-clipboard-file pe-2"></i>{lang paste}
+                <span class="hotkey text-muted">Ctrl+V</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item rename" onclick="_filemanage.rename('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-pencil pe-2"></i>{lang rename}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-pencil pe-2"></i>{lang rename}
+                <span class="hotkey text-muted">F2</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item delete" onclick="_filemanage.delIco('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-delete pe-2"></i>{lang delete}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-delete pe-2"></i>{lang delete}
+                <span class="hotkey text-muted">Delete</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item has-submenu more-action">
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-dots-vertical pe-2"></i>{lang more}<i class="layui-icon layui-icon-right"></i></div>
@@ -72,7 +90,10 @@
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-lock pe-2"></i>{lang perm}</div>
         </li>
         <li class="layui-menu-item-parent menu-item property" onclick="_filemanage.property('{rid}');">
-            <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-sort-variant pe-2"></i>{lang property}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <i class="mdi mdi-sort-variant pe-2"></i>{lang property}
+                <span class="hotkey text-muted">Alt+Enter</span>
+            </div>
         </li>
     </ul>    
 </div>
@@ -132,7 +153,10 @@
             <div class="layui-menu-body-title dropdown-item"></div>
         </li>
         <li class="menu-item paste" onclick="_filemanage.paste('{fid}');">
-            <div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-clipboard-file pe-2"></span>{lang paste}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <span class="mdi mdi-clipboard-file pe-2"></span>{lang paste}
+                <span class="hotkey text-muted">Ctrl+V</span>
+            </div>
         </li>
         <li class="layui-menu-item-parent menu-item create has-submenu">
             <div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-upload pe-2"></i>{lang new_and_upload}<i class="layui-icon layui-icon-right"></i></div>
@@ -202,13 +226,19 @@
             <div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-delete pe-2"></span>{lang finallydelete_all_file}</div>
         </li>
         <li class="menu-item property" onclick="window.location.reload();">
-            <div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-sync pe-2"></span>{lang refresh}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <span class="mdi mdi-sync pe-2"></span>{lang refresh}
+                <span class="hotkey text-muted">F5</span>
+            </div>
         </li>
         <li class="menu-item property" onclick="_filemanage.perm('{fid}');">
             <div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-lock pe-2"></span>{lang perm}</div>
         </li>
         <li class="menu-item property" onclick="_filemanage.property('{fid}',1);">
-            <div class="layui-menu-body-title dropdown-item"><span class="mdi mdi-sort-variant pe-2"></span>{lang property}</div>
+            <div class="layui-menu-body-title dropdown-item">
+                <span class="mdi mdi-sort-variant pe-2"></span>{lang property}
+                <span class="hotkey text-muted">Alt+Enter</span>
+            </div>
         </li>
     </ul>
 </div>

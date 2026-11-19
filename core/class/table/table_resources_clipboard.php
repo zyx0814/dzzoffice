@@ -16,6 +16,7 @@ class table_resources_clipboard extends dzz_table {
         $uid = getglobal('uid');
         if (!$uid) return ['error' => lang('no_privilege')];
         if (!is_array($paths)) $paths = (array)$paths;
+        if (!$paths) return ['error' => lang('no_privilege')];
         $rids = '';
         $typearr = [];
         if ($bz) {
@@ -25,6 +26,7 @@ class table_resources_clipboard extends dzz_table {
             }
         } else {
             foreach (DB::fetch_all("select * from %t where rid in (%n) and isdelete < 1", ['resources', $paths]) as $v) {
+                if (!$v['rid']) continue;
                 if ($copytype == 1) {
                     if ($v['type'] == 'folder') {
                         $return = C::t('resources')->check_folder_perm($v, 'copy');

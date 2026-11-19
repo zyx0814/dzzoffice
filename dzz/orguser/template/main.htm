@@ -71,11 +71,6 @@
 		'order': '',
 		'groupid': ''
 	};
-	var layuiModules = {
-        dropdown: null,
-        form: null,
-        table: null
-    };
 	function orgedit(id) {
 		if(!id) id = orgid;
 		showWindow('orgwindow',MOD_URL+'&op=view&do=orgedit&orgid='+id,'get',0)
@@ -92,7 +87,7 @@
 		return usergroups[groupid] ? usergroups[groupid].grouptitle : '{lang unknown}';
 	}
 	function tablereload(){
-		layuiModules.table.reloadData('table');
+		layui.table.reloadData('table');
 	}
 	jQuery(document).ready(function(e) {
 		var hash = window.location.hash.replace('#', '');
@@ -101,10 +96,10 @@
 			orgid = hasharr[1];
 		}
 		layui.use(['dropdown', 'form', 'table'],function(){
-            layuiModules.dropdown = layui.dropdown;
-            layuiModules.form = layui.form;
-            layuiModules.table = layui.table;
-			layuiModules.table.render({
+            layui.dropdown = layui.dropdown;
+            layui.form = layui.form;
+            layui.table = layui.table;
+			layui.table.render({
 				elem: '#table',
 				url: '{MOD_URL}&op=view&do=userlist&ajaxdata=json&orgid='+orgid,
 				toolbar: '#toolbar',
@@ -153,11 +148,11 @@
 						$('.orgedit').hide();
 					}
 					var id = this.id;
-					layuiModules.dropdown.render({
+					layui.dropdown.render({
 						elem: '#dropdownButton',
 						data: getMenuData(),
 						click: function(obj){
-							var checkStatus = layuiModules.table.checkStatus(id);
+							var checkStatus = layui.table.checkStatus(id);
 							var data = checkStatus.dataCache;
 							if (data.length === 0) {
 								showmessage("{lang please_select_at_least_one_row}", 'danger', 3000, 1);
@@ -184,7 +179,7 @@
 										+ '</select>'
 										+ '</form>',
 										success: function (layero) {
-											layuiModules.form.render(layero.find('.layui-form select'));
+											layui.form.render(layero.find('.layui-form select'));
 										},
 										yes: function(index, layero) {
 											var data = checkStatus.dataCache;
@@ -202,7 +197,7 @@
 												if(json['success']){
 													showmessage('{lang set_success}', 'success', '3000', 1);
 													layer.close(index);
-													layuiModules.table.reloadData('table');
+													layui.table.reloadData('table');
 												}else if(json['error']){
 													showmessage(json['error'], 'danger', '3000', 1);
 												} else {
@@ -233,7 +228,7 @@
 										jQuery.post('{MOD_URL}&op=ajax&do=remove', deldata, function(json) {
 											if(json.success) {
 												layer.msg('{lang remove_success}',{offset:'10px'});
-												layuiModules.table.reloadData('table');
+												layui.table.reloadData('table');
 											} else if(json.msg) {
 												layer.alert(json.msg,{skin:'lyear-skin-danger'});
 											} else {
@@ -257,15 +252,15 @@
 							}
 						},
 						ready: function(elemPanel, elem) {
-							layuiModules.dropdown.reloadData(getMenuData());
+							layui.dropdown.reloadData(getMenuData());
 						},
 					});
 				}
 			});
-			layuiModules.table.on('checkbox(table)', function(obj){
+			layui.table.on('checkbox(table)', function(obj){
 				checkStatusBtn();
 			});
-			layuiModules.form.on('switch(select)', function(obj) {
+			layui.form.on('switch(select)', function(obj) {
 				var status= obj.elem.checked ? 0 : 1;
 				jQuery.post('{MOD_URL}&op=ajax&do=userstatus', {'uid': this.value,'status':status},function(json){
 					if(json['success']){
@@ -283,29 +278,29 @@
 					obj.elem.checked = !obj.elem.checked;
 				});
 			});
-			layuiModules.form.on('select(selectTpl)', function(obj){
+			layui.form.on('select(selectTpl)', function(obj){
 				var value = obj.value;
 				if(!value) return showmessage('请选择用户组', 'danger', 3000, 1);
 				var index = $(obj.elem).closest('tr').data('index');
-				var data = layuiModules.table.cache['table'][index] || {};
+				var data = layui.table.cache['table'][index] || {};
 				jQuery.post('{MOD_URL}&op=ajax&do=usergroupid', {'uids': data.uid,'groupid':value},function(json){
 					if(json['success']){
 						data.groupid = value;
 						showmessage('{lang set_success}', 'success', '3000', 1);
 					}else if(json['error']){
 						showmessage(json['error'], 'danger', '3000', 1);
-						layuiModules.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
+						layui.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
 					} else {
 						showmessage('{lang error}', 'danger', '3000', 1);
-						layuiModules.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
+						layui.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
 					}
 					},'json')
 				.fail(function() {
 					showmessage('服务器发生错误，请稍后再试', 'danger',3000,1);
-					layuiModules.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
+					layui.table.updateRow('table', {index: index,data: {groupid: data.groupid}});
 				});
 			});
-			layuiModules.form.on('switch(sexDemo)', function(obj) {
+			layui.form.on('switch(sexDemo)', function(obj) {
 				var status= obj.elem.checked ? 0 : 1;
 				jQuery.post('{MOD_URL}&op=ajax&do=userstatus', {'uid': this.value,'status':status},function(json){
 					if(json['success']){
@@ -324,8 +319,8 @@
 				});
 			});
 			//头工具栏事件
-			layuiModules.table.on('toolbar(table)', function(obj){
-				var checkStatus = layuiModules.table.checkStatus(obj.config.id);
+			layui.table.on('toolbar(table)', function(obj){
+				var checkStatus = layui.table.checkStatus(obj.config.id);
 				var data = checkStatus.dataCache;
 				switch(obj.event){
 					case 'getCheckData':
@@ -383,7 +378,7 @@
 							jQuery.post('{MOD_URL}&op=ajax&do=delete&type=user', {'uids': uids}, function(json) {
 								if(json.success) {
 									layer.msg('{lang delete_success}',{offset:'10px'});
-									layuiModules.table.reloadData('table');
+									layui.table.reloadData('table');
 								} else if(json.error) {
 									layer.alert(json.error,{skin:'lyear-skin-danger'});
 								} else {
@@ -400,7 +395,7 @@
 				};
 			});
 			//监听工具条
-			layuiModules.table.on('tool(table)', function(obj){
+			layui.table.on('tool(table)', function(obj){
 				var data = obj.dataCache;
 				if(obj.event === 'edit'){
 					showWindow('orgwindow',MOD_URL+'&op=edituser&uid='+data.uid,'get',0)
@@ -408,20 +403,20 @@
 				}
 			});
 			//触发排序事件
-			layuiModules.table.on('sort(table)', function (obj) {
+			layui.table.on('sort(table)', function (obj) {
 				if(obj.field == 'department') {
 					layer.msg('该排序结果为前端根据当前页数据进行排序', {offset:'10px'});
 				} else {
 					searchjson.sort = obj.field;
 					searchjson.order = obj.type;
 					searchjson.orgid = orgid;
-					layuiModules.table.reloadData('table', {
+					layui.table.reloadData('table', {
 						initSort: obj,
 						where: searchjson
 					});
 				}
 			});
-			layuiModules.table.on('rowDouble(table)', function(obj){
+			layui.table.on('rowDouble(table)', function(obj){
 				showDataTemplate(obj);
 			});
 			function showDataTemplate(obj) {
@@ -508,7 +503,7 @@
 			resetting_condition();
 			$('#searchval').val('').focus();
 			searchjson['orgid'] = 0;
-			layuiModules.table.reloadData('table', {
+			layui.table.reloadData('table', {
 				where: searchjson
 			});
 		})
@@ -578,7 +573,7 @@
 		$(document).on('click', '.resetting', function () {
 			resetting_condition();
 			searchjson['orgid'] = 0;
-			layuiModules.table.reloadData('table', {
+			layui.table.reloadData('table', {
 				where: searchjson
 			});
 		});
@@ -608,7 +603,7 @@
 			location.hash = 'search';
 			$('#user-name').val(searchjson.username);
 			searchjson['issearch'] = 1;
-			layuiModules.table.reloadData('table', {
+			layui.table.reloadData('table', {
 				where: searchjson,
 				page: {
 					curr: 1

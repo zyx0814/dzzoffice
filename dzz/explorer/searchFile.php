@@ -298,8 +298,6 @@ if ($do == 'filelist') {
     //返回数据
     $return = [
         'sid' => $sid,
-        'total' => $total,
-
         'data' => $data ?: [],
         'folderdata' => $folderdata ?: [],
         'param' => [

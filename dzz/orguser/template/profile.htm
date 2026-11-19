@@ -41,7 +41,7 @@
 	function account_submit() {
     showmessage('{lang In_the_save}','','3000',0);
 		ajaxpost('accountform', 'ajaxwaitid', 'return_edituserprofile');
-    layuiModules.table.reloadData('table');
+    layui.table.reloadData('table');
 		return false;
 	}
 

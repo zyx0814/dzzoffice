@@ -68,7 +68,7 @@
         zIndexOffset: 120
     });
 	jQuery(document).ready(function(e) {
-	  layuiModules.table.render({
+	  layui.table.render({
 		elem: '#table',
 		url: '{MOD_URL}&op=dynamic&do=filelist&ajaxdata=json',
 		toolbar: '#toolbar',
@@ -105,12 +105,12 @@
 			checkStatusBtn(this.id);
         }
 	  });
-      layuiModules.table.on('checkbox(table)', function(obj){
+      layui.table.on('checkbox(table)', function(obj){
         checkStatusBtn(obj.config.id);
     });
     //头工具栏事件
-	layuiModules.table.on('toolbar(table)', function(obj){
-		var checkStatus = layuiModules.table.checkStatus(obj.config.id);
+	layui.table.on('toolbar(table)', function(obj){
+		var checkStatus = layui.table.checkStatus(obj.config.id);
 		var data = checkStatus.dataCache;
 		switch(obj.event){
             case 'getCheckData':
@@ -145,7 +145,7 @@
                 });
             break;
             case 'get':
-            layuiModules.table.reloadData('table', {
+            layui.table.reloadData('table', {
                 where: search_data, // 清空搜索参数
                 page: {
                     curr: 1 //重新{lang to}第 1 页开始
@@ -155,7 +155,7 @@
         };
     });
     //监听工具条
-	  layuiModules.table.on('tool(table)', function(obj){
+	  layui.table.on('tool(table)', function(obj){
 		var data = obj.dataCache;
 		if(obj.event === 'search_do'){
             $('#operation').val(data.do).trigger('change');
@@ -164,7 +164,7 @@
 			var doval = data.do_obj;
             search_data.doobj = doval;
             $('#object').val(doval);
-            layuiModules.table.reloadData('table', {
+            layui.table.reloadData('table', {
             where: search_data,
             page: {
                 curr: 1
@@ -173,15 +173,15 @@
 		}
 	  });
     //触发排序事件 
-	layuiModules.table.on('sort(table)', function(obj){
+	layui.table.on('sort(table)', function(obj){
         search_data.sort = obj.field;
 		search_data.order = obj.type;
-		layuiModules.table.reloadData('table', {
+		layui.table.reloadData('table', {
 			initSort: obj,
             where: search_data
 		});
 	});
-	  layuiModules.table.on('rowDouble(table)', function(obj){
+	  layui.table.on('rowDouble(table)', function(obj){
 		showDataTemplate(obj);
 	  });
       $("#dynamic_id_label_multiple").select2({
@@ -236,7 +236,7 @@
       function executedynamisc_search() {
         search_data.startdate = $('#selectDate').val();
         search_data.enddate = $('#selectDate1').val();
-        layuiModules.table.reloadData('table', {
+        layui.table.reloadData('table', {
             initSort: {
                 field: search_data.sort,
                 type: search_data.order
@@ -246,7 +246,6 @@
 			curr: 1
 		  }
 		});
-        jQuery('.scroll-y').scrollTop(0);
     }
 		function showDataTemplate(obj) {
 			var data = obj.dataCache;

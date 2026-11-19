@@ -1,55 +1,19 @@
-<div class="middlecenter scroll-100 scroll-srcollbars">
+<div class="middlecenter">
     <div class="middlecenter-body">
-		<!--地址栏开始-->
-		<div class="middle-groupname middle-groupshink middlecenter-header">
-			<div class="topNav">
-				<div class="topNav-item topNav-left">
-					<div class="address-wrapper">
-						<div class="goback"> <a href="javascript:history.back();" class="dcolor"><span class="mdi mdi-arrow-left-bold "></span><span>{lang goback}</span><span class="mdi mdi-power-on"></span></a> </div>
-						<div class="address-container">
-							<div class="address-left-arrow">《</div>
-							<div class="address-right-arrow">》</div>
-							<div class="address">
-								<!--{loop $folderpatharr $v}-->
-								<li>
-									<a href="javascript:;" class="routes dcolor" data-type="group-gid_$gid">$v</a>
-									<span class="mdi mdi-chevron-right"></span>
-								</li>
-								<!--{/loop}-->
-							</div>
-							<input type="text" class="form-control bordeInput referer_path" name="referer_path" value="$folderpathstr" style="display: none;"/>
-						</div>
-					</div>
-				</div>
-			</div>
-			<input type="hidden" value="$fid" id="fidinput"/>
-			<input type="hidden" value="$rid" id="ridinput"/>
-		</div>
-		<!--地址栏结束-->
+		<input type="hidden" value="$fid" id="fidinput"/>
+		<input type="hidden" value="$rid" id="ridinput"/>
 		<!--文件列表开始 -->
-        <div id="filemanage-f-$fid" class="icosContainer loadingmiddlecon">
+        <div id="filemanage-f-$fid" class="icosContainer">
+			<!--{template loadingmiddlecon}-->
 		</div>
 	</div>
-</div>
-<div id="template_middleicon" style="display:none">
-<!--{template template_file_middleicon}-->
 </div>
 <div id="template_detaillist" style="display:none">
 <!--{template template_file_detaillist}-->
 </div>
-<div id="template_toolButton" style="display:none">
-<!--{template template_file_toolButton}-->
-</div>
-<div id="template_file" style="display:none">
-<!--{template template_file_navtopfile}-->
-</div>
 <div id="template_nofile_notice" style="display:none">
 	<!--{template noFilePage_mydocument}-->
 </div>
-<div id="template_group_notice" style="display:none">
-	<!--{template noFilePage_group}-->
-</div>
-
 <script type="text/javascript">
     jQuery(document).ready(function(e) {
         var hash=location.hash;
@@ -58,25 +22,34 @@
 		_filemanage.fid=fid;
 		_filemanage.subfix = 'f';
 		_filemanage.winid = 'f_'+fid;
-		
+		$('.referer_path').val("{$folderpathstr}");
+		var html = '';
+		<!--{if $folderpatharr}-->
+		<!--{loop $folderpatharr $v}-->
+		html += '<li class="crumb-item"><a href="javascript:;" class="routes dcolor" data-type="group-gid_{$gid}">{$v}</a><i class="mdi mdi-chevron-right text-muted"></i></li>';
+		<!--{/loop}-->
+		<!--{else}-->
+		html += '<li class="crumb-item"><a href="javascript:;" class="routes dcolor">{$foldercrumb}</a><i class="mdi mdi-chevron-right text-muted"></i></li>';
+		<!--{/if}-->
+		$('.address-crumb').html(html);
+		<!--{if $contenterrormsg}-->
 		//如果有群组提示信息
-        var contenterrormsg = '{$contenterrormsg}';
-	    if(contenterrormsg){
-        	var noticeinfo = '<div class="emptyPage">' +
-				'<img src="'+MOD_PATH+'/images/noFilePage-groupFileForbidden.png"> ' +
-				'<p class="emptyPage-text">'+contenterrormsg+'</p> ' +
-				'</div>';
-            jQuery('#filemanage-f-'+fid).html(noticeinfo);
-            if('{$group['available']}' == 0 || '{$group[diron]}' == 0){
-                jQuery('.new-buildMenu').hide();
-			}
-			_filemanage && _filemanage.setInfoPanel();
-			return false;
+		var noticeinfo = '<div class="emptyPage">' +
+			'<img src="'+MOD_PATH+'/images/noFilePage-groupFileForbidden.png"> ' +
+			'<p class="emptyPage-text">{$contenterrormsg}</p> ' +
+			'</div>';
+		jQuery('#filemanage-f-'+fid).html(noticeinfo);
+		if('{$group['available']}' == 0 || '{$group[diron]}' == 0){
+			jQuery('.new-buildMenu').hide();
 		}
+		_filemanage && _filemanage.setInfoPanel();
+		return false;
+		<!--{else}-->
 		var iconview = '';
 		if (_explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.iconview) {
 			var iconview = '&iconview='+ (parseInt(jQuery('.sizeMenu .icons-thumbnail').attr('iconview')) < 4 ? 2 : 4);
 		}
         _filemanage.getData(_explorer.appUrl+'&op=explorerfile&do=filelist&sid=f-'+fid+iconview);
+		<!--{/if}-->
     });
 </script>

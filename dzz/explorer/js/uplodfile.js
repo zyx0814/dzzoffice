@@ -36,8 +36,8 @@ function fileupload(el, fid) {
         dataType: 'json',
         autoUpload: true,
         maxChunkSize: parseInt(_explorer.space.maxChunkSize), //2M
-        dropZone: el.attr('id') == 'wangpan-upload-folder' ? null : $('#middleconMenu'),
-        pasteZone: el.attr('id') == 'wangpan-upload-folder' ? null : $('#middleconMenu'),
+        dropZone: el.attr('id') == 'wangpan-upload-folder' ? null : $('.middleconMenu'),
+        pasteZone: el.attr('id') == 'wangpan-upload-folder' ? null : $('.middleconMenu'),
         maxFileSize: maxfileSize, // 5 MB
         acceptFileTypes: new RegExp(attachextensions, 'i'),
         sequentialUploads: true,

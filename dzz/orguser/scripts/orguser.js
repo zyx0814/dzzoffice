@@ -284,7 +284,7 @@ function showDetail(id,idtype){
 	var hash=idtype+'_'+id;
 	location.hash=hash;
 	resetting_condition();
-	layuiModules.table.reloadData('table', {
+	layui.table.reloadData('table', {
 		where: {'orgid': id},
 		page: {
 			curr: 1
@@ -538,7 +538,7 @@ function insertorg(ids, data) {
 	if (orgids.length === 0) {
 		return showmessage('需要先选择目标部门', 'danger', 3000, 1);
 	}
-	var checkStatus = layuiModules.table.checkStatus('table');
+	var checkStatus = layui.table.checkStatus('table');
 	var data = checkStatus.dataCache;
 	var uids = [];
 	for(var i in data) {
@@ -551,7 +551,7 @@ function insertorg(ids, data) {
 	jQuery.post(MOD_URL+'&op=ajax&do=insert', data,function(json){
 		if(json['success']){
 			showmessage(__lang.add_success, 'success', '3000', 1);
-			layuiModules.table.reloadData('table');
+			layui.table.reloadData('table');
 		}else if(json['error']){
 			showmessage(json['error'], 'danger', '3000', 1);
 		} else {
@@ -573,7 +573,7 @@ function moveuser(ids, data) {
 		return showmessage('需要先选择目标部门', 'danger', 3000, 1);
 	}
 	if(!orgid) showmessage('没有选择原部门','danger',3000,1);
-	var checkStatus = layuiModules.table.checkStatus('table');
+	var checkStatus = layui.table.checkStatus('table');
 	var data = checkStatus.dataCache;
 	var uids = [];
 	for(var i in data) {
@@ -586,7 +586,7 @@ function moveuser(ids, data) {
 	jQuery.post(MOD_URL+'&op=ajax&do=move&type=user', data,function(json){
 		if(json['success']){
 			showmessage(__lang.move_success, 'success', '3000', 1);
-			layuiModules.table.reloadData('table');
+			layui.table.reloadData('table');
 		}else if(json['error']){
 			showmessage(json['error'], 'danger', '3000', 1);
 		} else {
@@ -599,7 +599,7 @@ function moveuser(ids, data) {
 	return;
 }
 function checkStatusBtn() {
-	var checkStatus = layuiModules.table.checkStatus('table');
+	var checkStatus = layui.table.checkStatus('table');
 	var isChecked = checkStatus.data.length > 0;
 	var buttonIds = ['getCheckDataBtn', 'deletebtn', 'dropdownButton'];
 	buttonIds.forEach(function(btnId) {

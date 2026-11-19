@@ -91,10 +91,10 @@ if ($do == 'filelist') {
             }
             $data['data'][$key] = $value;
         }
-        if (count($data) >= $perpage) {
+        if (count($data['data']) >= $perpage) {
             $data['total'] = $start + $perpage * 2 - 1;
         } else {
-            $data['total'] = $start + count($data);
+            $data['total'] = $start + count($data['data']);
         }
     } else {
         list($prex, $id) = explode('-', $sid);
@@ -138,7 +138,6 @@ if ($do == 'filelist') {
     //返回数据
     $return = [
         'sid' => $sid,
-        'total' => $total,
         'data' => $data['data'] ?? [],
         'folderdata' => $folderdata ?? [],
         'param' => [

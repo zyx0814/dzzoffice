@@ -93,8 +93,6 @@ if ($do == 'filelist') {
     //返回数据
     $return = [
         'sid' => $sid,
-        'total' => $total,
-
         'data' => $data ?: [],
         'folderdata' => $folderdata ?: [],
         'param' => [
@@ -118,6 +116,5 @@ if ($do == 'filelist') {
     exit(json_encode($return));
 } else {
     $filearr = [];
-
     include template('collection_content');
 }

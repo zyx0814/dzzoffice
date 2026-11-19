@@ -1,5 +1,4 @@
-<div class="middlecenter middle-recycle scroll-100 scroll-srcollbars" style="z-index: 100;">
-<div class="middle-recycle">
+<div class="middlecenter" style="z-index: 100;">
 	<!--选择项开始-->
     <div class="middletopMenu clearfix ">
 		<div class="row justify-content-end">
@@ -35,22 +34,13 @@
     </div>
     <!--选择项结束-->
     <!--文件列表开始-->
-	<div id="filemanage-recycle-list" class="loadingmiddlecon"></div>
+	<div id="filemanage-recycle-list" class="loadingmiddlecon">
+		<!--{template loadingmiddlecon}-->
+	</div>
     <!--文件列表结束-->
-</div>
-</div>
-<!--右侧菜单结束-->
-<div id="template_middleicon" style="display:none">
-<!--{template template_file_middleicon}-->
 </div>
 <div id="template_detaillist"  style="display:none">
 <!--{template template_file_detaillist_recycle}-->
-</div>
-<div id="template_toolButton" style="display:none">
-<!--{template template_file_toolButton}-->
-</div>
-<div id="template_file" style="display:none">
-<!--{template template_file_navtopfile}-->
 </div>
 <div id="template_nofile_notice" style="display:none">
 	<!--{template noFilePage-recycle}-->
@@ -59,6 +49,8 @@
     $(document).ready(function(e) {
         var hash=location.hash;
         _filemanage.getData(_explorer.appUrl+'&op=recycle&do=filelist&sid=recycle-list');
+		$('.referer_path').val("");
+		$('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang explorer_recycle_name}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
     });
    var searchrecyclejson = {'after':0,'before':0,'gid':0,'fid':0,'asc':0,'disp':0,'page':0};
    $('.input-daterange').datepicker({

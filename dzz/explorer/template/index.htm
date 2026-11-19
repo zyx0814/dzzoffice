@@ -11,28 +11,139 @@
 </style>
 <!--{template lyear:header_simple_end}-->
 <main class="bs-main-container">
-    <div class="card middleconMenu" id="middleconMenu">
+    <div class="topmenu dtheme border-bottom">
+        <!--地址栏开始-->
+        <div class="address-bar">
+            <div class="address-back">
+                <a href="javascript:history.back();" class="address-bar-btn dcolor" title="{lang goback}">
+                    <i class="mdi mdi-arrow-left"></i>
+                </a>
+                <a href="javascript:;" onclick="window.location.reload();" title="{lang refresh}" class="address-bar-btn dcolor">
+                    <i class="mdi mdi-sync"></i>
+                </a>
+            </div>
+            <div class="address-crumb-box">
+                <div class="address-container">
+                    <ul class="address-crumb" style="left:34px;">
+                        <li class="crumb-item">
+                            <a href="javascript:;" class="routes dcolor">{lang index}</a><i class="mdi mdi-chevron-right text-muted"></i>
+                        </li>
+                    </ul>
+                    <span class="crumb-scroll address-left-arrow address-bar-btn">‹</span>
+                    <span class="crumb-scroll address-right-arrow address-bar-btn">›</span>
+                    <input type="text" class="form-control bordeInput referer_path" name="referer_path" value="" style="display: none;"/>
+                </div>
+            </div>
+        </div>
+        <!--地址栏结束-->
+        <div class="top-container">
+            <div class="top-left">
+                <div class="new-buildMenu dropdown">
+                    <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">{lang newly_build}</button>
+                    <ul class="dropdown-menu" role="menu">
+                        <li role="presentation" class="js-newfolder folderPermMust">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newFolder')" role="menuitem">
+                                <span class="mdi mdi-folder filee-icon filee-folder"></span>
+                                <span class="file-text">{lang default_folder_name}</span></a>
+                        </li>
+                        <li role="separator" class="dropdown-divider"></li>
+                        <li class="yunfile-upload js-upload-file"><a class="dropdown-item" href="javascript:;">
+                            <span class="mdi mdi-upload filee-icon filee-upload"></span>
+                            <span class="file-text">{lang uploadfile}</span>
+                            <input type="file" name="files[]" id="wangpan-upload-file" class="wangpan-upload-file" multiple="" data-uploadtype="file"></a>
+                        </li>
+                        <li class="yunfile-upload js-upload-folder"><a class="dropdown-item" href="javascript:;">
+                            <span class="mdi mdi-folder filee-icon filee-folder"></span>
+                            <span class="file-text">{lang uploadfolder}</span>
+                            <input type="file" name="files[]" multiple="" webkitdirectory="" value="" id="wangpan-upload-folder" class="wangpan-upload-file" data-uploadtype="folder"></a>
+                        </li>
+                        <li role="separator" class="dropdown-divider"></li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newLink')" role="menuitem">
+                                <span class="mdi mdi-web filee-icon filee-language"></span>
+                                <span class="file-text">{lang newlink}</span>
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newTxt')" role="menuitem">
+                                <span class="mdi mdi-file filee-icon filee-file"></span>
+                                <span class="file-text">{lang extname_txt}</span>
+                            </a>
+                        </li>
+                        <li role="separator" class="dropdown-divider"></li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newDoc')" role="menuitem">
+                                <span class="filee-icon mdi mdi-file-word filee-file-text"></span>
+                                <span class="file-text">{lang word_document}</span>
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newExcel')" role="menuitem">
+                                <span class="mdi mdi-file-excel filee-icon filee-file-excel"></span>
+                                <span class="file-text">{lang excel_document}</span>
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newPowerPoint')" role="menuitem">
+                                <span class="mdi mdi-file-compare filee-icon filee-file-ppt"></span>
+                                <span class="file-text">{lang ppt_document}</span>
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="_filemanage.NewIco('newpdf')" role="menuitem">
+                                <span class="mdi mdi-file-pdf-box filee-icon filee-file-pdf"></span>
+                                <span class="file-text">{lang pdf_document}</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="shareMenu"></div>
+            </div>
+            <div class="top-right">
+                <ul class="sizeMenu pull-right">
+                    <li class="listchange">
+                        <a class="icons-thumbnail dcolor" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="4" >
+                            <i class="mdi mdi-view-list" data-toggle="tooltip" data-placement="bottom" title="iconview"></i>
+                        </a>
+                    </li>
+                    <li class="rightswitch">
+                        <a href="javascript:;" class="toggRight dcolor">
+                            <i class="mdi mdi-information" data-toggle="tooltip" data-placement="bottom"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="card middleconMenu">
+        <!--{template loadingmiddlecon}-->
+    </div>
+    <!--右侧菜单-->
+    <div class="rightMenu dtheme border-start">
+        <div class="briefMenu modal-header clearfix">
+            <div class="modal-title">
+                <button type="button" class="toggRight btn-close"></button>
+            </div>
+        </div>
+        <div class="nothing_message">
+            <div class="nothing_allimg">
+                <img src="{MOD_PATH}/images/noFilePage-FileChoice.png">
+                <p>{lang choose_file_examine_information}</p>
+            </div>
+        </div>
     </div>
 </main>
-<!--右侧菜单-->
-<div class="rightMenu dtheme border-start" id="rightMenu">
-    <div class="briefMenu modal-header clearfix">
-        <div class="modal-title">
-            <button type="button" class="toggRight btn-close"></button>
-        </div>
-    </div>
-    <div class="nothing_message">
-        <div class="nothing_allimg">
-            <img src="{MOD_PATH}/images/noFilePage-FileChoice.png">
-            <p>{lang choose_file_examine_information}</p>
-        </div>
-    </div>
-</div>
 <div id="contextmenu" style="display: none;"> 
   <!--{template right_contextmenu}--> 
 </div>
-<!--头部信息框-->
-<div class="navtopheader">
+<div id="template_middleicon" style="display:none">
+<!--{template template_file_middleicon}-->
+</div>
+<div id="template_toolButton" style="display:none">
+<!--{template template_file_toolButton}-->
+</div>
+<!--分页数据-->
+<div class="bs-pagination-bar dtheme shadow rounded" id="laypage-bar">
 </div>
 <!--文件元数据提示模板-->
 <div id="file-meta-template" style="display: none;">
@@ -43,6 +154,8 @@
         <div class="meta-item">{lang position}：<span>{position}</span></div>
         <div class="meta-item">{lang creator}：<span>{username}</span></div>
         <div class="meta-item">{lang edit_time}：<span>{fdateline}</span></div>
+        <div class="meta-item">{lang delete_time}：<span>{deldateline}</span></div>
+        <div class="meta-item">{lang permanent_deletion_time}：<span>{finallydate}</span></div>
     </div>
 </div>
 <div id="_blank" unselectable="on" onselectstart="return event.srcElement.type== 'text';" style="background: url(&quot;dzz/images/b.gif&quot;); z-index: 10000; width: 100%; height: 100%; margin: 0px; padding: 0px; right: 0px; bottom: 0px; position: absolute; top: 0px; left: 0px; display: none;"></div>
@@ -50,34 +163,21 @@
 <script type="text/javascript">
 	//语言兼容
 	var centerrightwidth = 0;
-    var getWidthLable = 0;
     var newgroupgid = '';
-    var layuiModules = {
-        dropdown: null,
-        form: null,
-        table: null,
-        laydate: null,
-    };
     var attachextensions = '';
     var maxfileSize = null;
 	jQuery(document).ready(function(e) {
-        layui.use(['dropdown', 'form', 'table'],function(){
-            layuiModules.dropdown = layui.dropdown;
-            layuiModules.form = layui.form;
-            layuiModules.table = layui.table;
-            layuiModules.laydate = layui.laydate;
-            layuiModules.dropdown.render({
-                elem: document,
-                trigger: 'manual',
-                id: 'right_ico',
-                content: '',
-                className:'lyear-dropdown',
-                click: function(data, othis, event){
-                    if (othis.hasClass('has-submenu')) {
-                        return false;
-                    }
+        layui.dropdown.render({
+            elem: document,
+            trigger: 'manual',
+            id: 'right_ico',
+            content: '',
+            className:'lyear-dropdown',
+            click: function(data, othis, event){
+                if (othis.hasClass('has-submenu')) {
+                    return false;
                 }
-            });
+            }
         });
         _explorer.getConfig(MOD_URL+'&op=json');
         jcLoader().load({

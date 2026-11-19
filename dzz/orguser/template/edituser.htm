@@ -335,7 +335,7 @@ function account_submit() {
 
 function succeedhandle_edituser(url, message, values) {
   showmessage(message, 'success', 3000, 1);
-  layuiModules.table.reloadData('table');
+  layui.table.reloadData('table');
 };
 
 function errorhandle_edituser(msg, values) {

@@ -1487,4 +1487,5 @@ $lang = [
     'search_result' => 'Search results found',
     'filestats' => 'File statistics',
     'property_info_size' => '{fsize}&nbsp;({size}&nbsp;bytes)',
+    'open_browser' => 'Open Browser',
 ];

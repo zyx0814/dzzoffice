@@ -200,7 +200,7 @@ class table_resources_recyle extends dzz_table {
             //获取文件图标
             $v['img'] = $_G['siteurl'] . DZZSCRIPT . '?mod=io&op=thumbnail&size=small&path=' . dzzencode($v['rid']);
             //文件大小信息
-            $v['fsize'] = ($v['size']) ? formatsize($v['size']) : 0;
+            $v['fsize'] = $v['size'] ? formatsize($v['size']) : 0;
             $v['isdelete'] = 1;
             $result[$v['rid']] = $v;
         }

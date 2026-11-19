@@ -159,7 +159,6 @@ if ($do == 'delsearchcat') {//删除搜索类型
     //返回数据
     $return = [
         'sid' => $sid,
-        'total' => $total,
         'data' => $data ?: [],
         'folderdata' => $folderdata ?: [],
         'param' => [

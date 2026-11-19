@@ -27,7 +27,7 @@ if ($bz && $bz !== 'dzz') {
             showmessage($root['error'], dreferer());
         }
         $folderpatharr = getpath($root['relativepath']);
-        $folderpathstr = implode('\\', $folderpatharr);
+        $folderpathstr = str_replace('\\', '\\\\', implode('\\', $folderpatharr));
     }
     include template('cloud_content');
 } else {

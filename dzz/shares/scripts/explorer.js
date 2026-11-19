@@ -5,74 +5,6 @@
  * @link        http://www.dzzoffice.com
  * @author      zyx(zyx@dzz.cc)
  */
-var _hotkey={};
-_hotkey.ctrl=0;
-_hotkey.alt=0;
-_hotkey.shift=0;
-_hotkey.init=function(){
-	_hotkey.ctrl=0;
-	_hotkey.alt=0;
-	_hotkey.shift=0;
-}
-jQuery(document).on('keydown',function(event){
-	event=event?event:window.event;
-	var tag = event.srcElement ? event.srcElement :event.target;
-	if(/input|textarea/i.test(tag.tagName)){
-		return true;
-	}
-	var e;
-	if (event.which !="") { e = event.which; }
-	else if (event.charCode != "") { e = event.charCode; }
-	else if (event.keyCode != "") { e = event.keyCode; }
-	switch(e){
-		case 17:
-			_hotkey.ctrl=1;
-			break;
-		case 18:
-			_hotkey.alt=1;
-			break;
-		case 16:
-			_hotkey.shift=1;
-			break;
-	}
- });
-jQuery(document).on('keyup',function(event){
-	event=event?event:window.event;
-	var tag = event.srcElement ? event.srcElement :event.target;
-	if(/input|textarea/i.test(tag.tagName)){
-		return true;
-	}
-	var e;
-	if (event.which !="") { e = event.which; }
-	else if (event.charCode != "") { e = event.charCode; }
-	else if (event.keyCode != "") { e = event.keyCode; }
-	switch(e){
-				
-		case 17:
-			_hotkey.ctrl=0;
-			break;
-		case 18:
-			_hotkey.alt=0;
-			break;
-		case 16:
-			_hotkey.shift=0;
-			break;
-		case 46:case 110: //delete
-			try{
-				if(_explorer.selectall.icos.length>0){
-					_filemanage.delIco(_config.selectall.icos[0]);
-				}
-			}catch(e){}
-			break;
-		
-		case 69://Ctrl + Alt + E
-			try{
-				if(_hotkey.alt && _hotkey.ctrl) _header.loging_close();
-			}catch(e){}
-			break;
-	}
-
- });
 var _explorer = {};
 _explorer = function (json) {
 	_explorer.space = json.space; //用户信息
@@ -87,9 +19,12 @@ _explorer.getConfig = function (url, callback) {
 	$.getJSON(url + '&t=' + new Date().getTime(), function (json) {
 		new _explorer(json);
 		_explorer.initEvents();
+		_explorer.Scroll();
 		if (typeof callback === "function") {
 			callback(json);
 		}
+	}).fail(function (jqXHR, textStatus, errorThrown) {
+		layer.alert(textStatus + ' ' + errorThrown, {skin:'lyear-skin-danger'});
 	});
 };
 _explorer.initEvents = function () { //初始化页面事件
@@ -101,7 +36,16 @@ _explorer.initEvents = function () { //初始化页面事件
 	if (_explorer.space && _explorer.space.maxattachsize) {
 		maxfileSize =  parseInt(_explorer.space.maxattachsize) > 0 ? parseInt(_explorer.space.maxattachsize) : null;
 	}
+	if (_explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.ondup) {
+		_upload.ondup =  parseInt(_explorer.space.explorermyset.ondup) > 0 ? '&ondup=' + parseInt(_explorer.space.explorermyset.ondup) : '';
+	}
+	if (_explorer.space && _explorer.space.limitConcurrentUploads) {
+		_upload.limitConcurrentUploads =  _explorer.space.limitConcurrentUploads > 0 ? _explorer.space.limitConcurrentUploads : 3;
+	}
 	_explorer.getRightContent('','');
+	$(window).on('resize', function () {
+		_explorer.Scroll();
+	});
 	//右侧加载完成事件
 	_explorer.Scroll($('.scroll-y'));
 	_explorer.setHeight($('.height-100'));
@@ -110,30 +54,18 @@ _explorer.initEvents = function () { //初始化页面事件
 	}
 };
 
-_explorer.loading = function (container, flag) { //右侧加载效果
-	container.lyearloading({
-		opacity           : 0,
-		spinnerSize       : 'lg',
-		textColorClass    : 'text-info',
-		spinnerColorClass : 'text-info',
-		spinnerText       : '加载中...',
-	});
-};
 _explorer.getRightContent = function (fid,dos) { //处理右侧页面加载
 	if(fid && _explorer.fid == fid) {
 		return false;
 	}
 	_explorer.fid = fid;
-	var container = $('#middleconMenu');
 	var path = '';
 	if(_explorer.sourcedata.icos[fid]) {
 		path = '&bz='+_explorer.sourcedata.icos[fid].dpath;
 	}
-	_explorer.loading(container);
-	_explorer.rightLoading = 1;
 	var view = $('.icons-thumbnail').attr('iconview') || '2';
 	_filemanage.getData(_explorer.appUrl+'&op=file&do='+dos+'&view='+view+'&sid='+sid+'&fid=f-'+fid+path);
-	jQuery('.listchange').show();
+	_explorer.Scroll();
 };
 
 _explorer.getUrlParam = function (url, name) {
@@ -166,8 +98,10 @@ _explorer.Scroll = function (els) {
 	if (!els) {
 		els = $('.scroll-y');
 	}
+	_explorer.setHeight($('.height-100'));
 	els.each(function () {
-		var el = $(this);
+		var elDom = this;
+		var el = $(elDom);
 		var pos = el.offset();
 		var height = clientHeight - pos.top;
 		if (el.data('subtractor')) {
@@ -178,13 +112,23 @@ _explorer.Scroll = function (els) {
 			'height': height,
 			'position': 'relative'
 		});
-		new PerfectScrollbar(this);
+		if (elDom.ps) {
+			elDom.ps.update();
+		} else {
+			elDom.ps = new PerfectScrollbar(elDom);
+		}
 	});
+	var table_100 = $('.table_100');
+	if ($(window).width() <= 1024) {
+		table_100.css({
+			width: '100%'
+		});
+	} else {
+		table_100.css({
+			width: table_100.attr('data-width')
+		});
+	}
 };
-
-jQuery(window).resize(function () {
-	_explorer.Scroll();
-});
 function dfire(e) {
 	jQuery(document).trigger(e);
 }
@@ -548,3 +492,114 @@ _select.SelectedStyle=function(container,rid,flag,multi){
 
 	if(_filemanage.cons[filemanageid]) _filemanage.cons[filemanageid].selectInfo();
 };
+var _hotkey={
+	ctrl: 0,
+    alt: 0,
+    shift: 0
+};
+jQuery(document).on('keydown',function(event){
+	event=event?event:window.event;
+	var tag = event.srcElement ? event.srcElement :event.target;
+	if(/input|textarea/i.test(tag.tagName)){
+		return true;
+	}
+	var e;
+	if (event.which !="") { e = event.which; }
+	else if (event.charCode != "") { e = event.charCode; }
+	else if (event.keyCode != "") { e = event.keyCode; }
+	switch(e){
+		case 17:
+			_hotkey.ctrl=1;
+			break;
+		case 18:
+			_hotkey.alt=1;
+			break;
+		case 16:
+			_hotkey.shift=1;
+			break;
+	}
+ });
+jQuery(document).on('keyup',function(event){
+	event=event?event:window.event;
+	var tag = event.srcElement ? event.srcElement :event.target;
+	if(/input|textarea/i.test(tag.tagName)){
+		return true;
+	}
+	var e;
+	if (event.which !="") { e = event.which; }
+	else if (event.charCode != "") { e = event.charCode; }
+	else if (event.keyCode != "") { e = event.keyCode; }
+	switch(e){
+		// Enter
+        case 13:
+			try {
+				// Alt + Enter 属性
+				if (_hotkey.alt && _filemanage.selectall.icos.length>1) {
+                    _filemanage.property(_filemanage.selectall.icos[0]);
+                } else if(_filemanage.selectall.icos.length==1){
+					_filemanage.Open(_filemanage.selectall.icos[0]);
+				}
+			} catch (err) {}
+			break;
+		case 17:
+			_hotkey.ctrl=0;
+			break;
+		case 18:
+			_hotkey.alt=0;
+			break;
+		case 16:
+			_hotkey.shift=0;
+			break;
+		// ESC 键
+        case 27:
+            try {
+            } catch (err) {}
+            break;
+		case 46:
+		case 110: // Delete / 小键盘 Del 删除
+			try{
+				if(_filemanage.selectall.icos.length>0){
+					_filemanage.delIco(_filemanage.selectall.icos[0]);
+				}
+			}catch(e){}
+			break;
+		// Ctrl + C 复制
+        case 67:
+            try {
+                if (_hotkey.ctrl && _filemanage.selectall.icos.length>0) {
+                    _filemanage.copy();
+                }
+            } catch (err) {}
+            break;
+		//Ctrl + Alt + E退出登录
+		case 69:
+			try{
+				if(_hotkey.alt && _hotkey.ctrl) _header.loging_close();
+			}catch(e){}
+			break;
+		// Ctrl + V 粘贴
+        case 86:
+            try {
+                if (_hotkey.ctrl) {
+                    _filemanage.paste(_filemanage.fid);
+                }
+            } catch (err) {}
+            break;
+		// Ctrl + X 剪切
+        case 88:
+            try {
+                if (_hotkey.ctrl && _filemanage.selectall.icos.length>0) {
+                    _filemanage.cut();
+                }
+            } catch (err) {}
+            break;
+        // F2 重命名
+        case 113:
+            try {
+                if (_filemanage.selectall.icos.length==1) {
+                    _filemanage.rename(_filemanage.selectall.icos[0]);
+                }
+            } catch (err) {}
+            break;
+	}
+ });

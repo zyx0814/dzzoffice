@@ -11,7 +11,7 @@
 </script>
 <script>
 	jQuery(document).ready(function(e) {
-	  layuiModules.table.render({
+	  layui.table.render({
 		elem: '#cloudtable',
 		toolbar: '#toolbar',
 		title: '网络挂载数据表格',
@@ -41,11 +41,11 @@
         }
 	  });
 	  //头工具栏事件
-      layuiModules.table.on('checkbox(cloudtable)', function(obj){
+      layui.table.on('checkbox(cloudtable)', function(obj){
         checkStatusBtn(obj.config.id);
     });
-	layuiModules.table.on('toolbar(cloudtable)', function(obj){
-		var checkStatus = layuiModules.table.checkStatus(obj.config.id);
+	layui.table.on('toolbar(cloudtable)', function(obj){
+		var checkStatus = layui.table.checkStatus(obj.config.id);
 		var data = checkStatus.dataCache;
 		switch(obj.event){
             case 'getCheckData':
@@ -92,7 +92,7 @@
 			break;
         };
     });
-    layuiModules.table.on('edit(cloudtable)', function(obj){
+    layui.table.on('edit(cloudtable)', function(obj){
 		var data = obj.dataCache;
         jQuery.post('{DZZSCRIPT}?mod=connect&op=ajax&do=rename', {'bz': data.bz,id:data.id,name:data.name},function(json){
         if(json['msg']){
@@ -110,7 +110,7 @@
         });
     });
     //监听工具条
-	layuiModules.table.on('tool(cloudtable)', function(obj){
+	layui.table.on('tool(cloudtable)', function(obj){
         var data = obj.dataCache;
         if(obj.event === 'view'){
             var hash = "#cloud&bz=" + data.hashbz;
@@ -136,7 +136,7 @@
         }
     });
 	// 行单击事件
-	layuiModules.table.on('row(cloudtable)', function(obj) {
+	layui.table.on('row(cloudtable)', function(obj) {
 		var dataCache = obj.dataCache;
 		var hash = "#cloud&bz="+dataCache.hashbz;
 		window.location.hash = hash;

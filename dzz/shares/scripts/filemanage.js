@@ -8,42 +8,36 @@
 //添加目录树的右键
 var shareinfo = '';
 function _filemanage(id, data, param) {
-	var page = isNaN(parseInt(param.page)) ? 1 : parseInt(param.page);
 	var total = isNaN(parseInt(param.total)) ? 1 : parseInt(param.total);
 	this.total = total;
 	//alert('filemangeid='+id);
 	this.bz = param.bz || ''; //标志是那个api的数据
 
 	this.perpage = param.perpage || _filemanage.perpage;
-	this.totalpage = Math.ceil(this.total / this.perpage);
-	this.totalpage = this.totalpage < 1 ? 1 : this.totalpage;
 	this.id = id;
 	this.string = "_filemanage.cons." + this.id;
 	//alert(this.id);
-	var fidarr = id.split('-');
-	if (fidarr[0] == 'f') this.fid = fidarr[1];
+	var sidarr = id.split('-');
+	if (sidarr[0] == 'f') this.fid = sidarr[1];
 	else this.fid = 0;
-	this.subfix = fidarr[0]; //记录当前的fid前缀 f、cat等
+	this.subfix = sidarr[0]; //记录当前的fid前缀 f、cat等
 	this.winid = id;
 
 	this.view = isNaN(parseInt(param.view)) ? _filemanage.view : parseInt(param.view);
 	this.disp = isNaN(parseInt(param.disp)) ? _filemanage.disp : parseInt(param.disp);
 
 	this.asc = param.asc; //_filemanage.asc;
-	this.detailper = _filemanage.detailper;
 	if (!this.data) this.data = {};
 	this.data = data;
-	this.currentpage = page;
 	this.container = param.container;
-	this.odata = [];
 	this.sum = 0;
 	_filemanage.cons[this.id] = this;
 	_filemanage.fid = this.fid;
 	_filemanage.subfix = this.subfix;
 	_filemanage.winid = this.id;
 	_filemanage.param = param;
-	this.pageloadding = true;
-
+	_filemanage.total = this.total;
+	_filemanage.perpage = this.perpage;
 }
 _filemanage.selectall = {
 	position: {},
@@ -52,56 +46,42 @@ _filemanage.selectall = {
 };
 _filemanage.saveurl = 'index.php?mod=system&op=save';
 _filemanage.speed = 5;
+_filemanage.total = 0;
 _filemanage.perpage = 100; //每页最多个数；
 _filemanage.cons = {};
 _filemanage.view = 4;
 _filemanage.disp = 0;
 _filemanage.asc = 1;
-_filemanage.detailper = [47, 10, 20, 15, 8]; //依此对应：名称  大小  类型  修改时间；
 _filemanage.onmousemove = null;
 _filemanage.onmouseup = null;
 _filemanage.onselectstart = 1;
 _filemanage.stack_data = {};
 _filemanage.showicosTimer = {};
 _filemanage.infoPanelUrl = '';
-_filemanage.viewstyle = ['middleicon','detaillist'];
 _filemanage.getData = function (url, callback) {
-	var l = $('#middleconMenu').lyearloading({
-        opacity           : 0,
-		spinnerSize       : 'lg',
-		textColorClass    : 'text-info',
-		spinnerColorClass : 'text-info',
-		spinnerText       : '加载中...',
-    });
 	_filemanage.selectall.icos = [];
 	jQuery.getJSON(url, function (json) {
-		l.destroy();
-		jQuery('.navtopheader').css('display', 'none');
-		jQuery('.tooltip').html('');
 		if (json.error == 'no_login') {
-			jQuery('#filemanage-f-1').html('<div class="emptyPage" id="noticeinfo"><img src="static/image/common/noFilePage-fail.png"><p class="emptyPage-text">该分享文件需要登录才能查看，请先进行登录</p><a class="btn btn-primary" href="user.php?mod=login"><i class="mdi mdi-login p-2"></i><span>登录</span></a></div>');
-			jQuery('.allsave,.downAll,.new-buildMenu,.icons-thumbnail').hide();
+			jQuery('#filemanage-f-1').html('<div class="emptyPage"><img src="static/image/common/noFilePage-fail.png"><p class="emptyPage-text">该分享文件需要登录才能查看，请先进行登录</p><a class="btn btn-primary" href="user.php?mod=login"><i class="mdi mdi-login p-2"></i><span>登录</span></a></div>');
+			jQuery('.top-container').hide();
 			return false;
 		} else if (json.error){
-			jQuery('#filemanage-f-1').html('<div class="emptyPage" id="noticeinfo"><img src="static/image/common/no_list.png"><p class="emptyPage-text">'+json.error+'</p></div>');
+			jQuery('#filemanage-f-1').html('<div class="emptyPage"><img src="static/image/common/no_list.png"><p class="emptyPage-text">'+json.error+'</p></div>');
 			showmessage(json.error, 'danger', 3000, 1);
-			jQuery('.allsave,.downAll,.new-buildMenu,.icons-thumbnail').hide();
+			jQuery('.top-container').hide();
 			return false;
 		} else if (json.password){
-			jQuery('#expireday').html('');
+			jQuery('.expireday').html('');
 			jQuery('.share-title').html('<strong>'+json.password.username+'</strong> <span class="ml10">给您加密分享了文件</span>');
-			jQuery('#sharefdateline').html('');
-			jQuery('.shareusername').html('加密分享');
-			jQuery('#shareviews').html(0);
-			jQuery('#sharedowns').html(0);
+			jQuery('.sharefdateline').html('');
+			jQuery('.shareusername').html(json.password.username);
+			jQuery('.shareviews').html(0);
+			jQuery('.sharedowns').html(0);
 			jQuery('.file-icon').html(json.password.avatar);
 			jQuery('#filemanage-f-1').html('<div class="container"><div class="card shadow m-3"><div class="card-body"><div class="row mb-3"><label class="col-sm-2" for="passwords">请输入提取密码</label><div class="col-sm-10"><input type="password" class="form-control passwords" id="passwords" name="password" placeholder="请填写提取密码" value=""></div></div></div><div class="card-footer d-grid"><button type="button" class="btn btn-primary btn-round bodyloading" onclick="passwordsubmit()" value="true">提取文件</button></div></div></div>');
-			jQuery('.allsave,.downAll,.new-buildMenu,.icons-thumbnail').hide();
+			jQuery('.top-container').hide();
 			return false;
 		} else {
-			if (json.error){
-				showmessage(json.error, 'danger', 3000, 1);
-			}
 			for (var id in json.data) {
 				_explorer.sourcedata.icos[id] = json.data[id];
 			}
@@ -109,26 +89,16 @@ _filemanage.getData = function (url, callback) {
 				_explorer.sourcedata.folder[fid] = json.folderdata[fid];
 			}
 			if (json.foldername) {
-				function updateBreadcrumb(isHome) {
-					var dataContainer = '<div class="hide breadcrumb-data"><li class="' + (isHome ? 'home ' : '') + 'active" data-fid="'+json.folderid+'">'+json.foldername+'<span>></span></li></div>';
-					_explorer.fids = json.folderid;
-					jQuery('#dataContainer').html(dataContainer);
-					jQuery(jQuery('#dataContainer').find('.breadcrumb-data:first').html()).insertAfter(jQuery('.breadcrumb li').last());
-					jQuery('.breadcrumb li:not(:last)').each(function () {
-						jQuery(this).removeClass('active');
-						jQuery(this).html('<a href="javascript:;">' + jQuery(this).html() + '</a>');
+				// 判断：当前目录是否已经是面包屑最后一项
+				var lastItem = crumbList[crumbList.length - 1];
+				if(lastItem.fid != json.folderid){
+					crumbList.push({
+						fid: json.folderid,
+						name: json.foldername
 					});
-					jQuery('#dataContainer').empty();
 				}
-				if(_explorer.fid) {
-					if(json.folderid !== _explorer.fids){
-						updateBreadcrumb(false);
-					}
-				} else {
-					updateBreadcrumb(true);
-				}
+				renderCrumb();
 			}
-			jQuery('.listchange').show();
 			var obj = null;
 			//判断新建和上传图标显示
 			var createperm = json.param.create;
@@ -137,34 +107,45 @@ _filemanage.getData = function (url, callback) {
 			}else{
 				jQuery('.new-buildMenu').hide();
 			}
+			jQuery('.top-container').show();
 			if (!shareinfo && json.share) {
 				shareinfo = json.share;
-				jQuery('#expireday').html(shareinfo.expireday);
-				jQuery('.share-title').html(shareinfo.title);
-				jQuery('#sharefdateline').html(shareinfo.fdateline);
-				jQuery('.shareusername').html(shareinfo.username+'的分享');
-				jQuery('#shareviews').html(shareinfo.views);
-				jQuery('#sharedowns').html(shareinfo.downs);
+				jQuery('.expireday').html(shareinfo.expireday);
+				jQuery('.sharetitle').html(shareinfo.title);
+				jQuery('.sharefdateline').html(shareinfo.fdateline);
+				jQuery('.shareusername').html(shareinfo.username);
+				jQuery('.shareviews').html(shareinfo.views);
+				jQuery('.sharedowns').html(shareinfo.downs);
 				jQuery('.file-icon').html('<img src="'+shareinfo.img+'">');
+				jQuery('.share-avatar').html('<img src="avatar.php?uid='+shareinfo.uid+'">');
 			}
-			if (json.param.page > 1) {
-				obj = _filemanage.cons[json.fid];
-				obj.appendIcos(json.data);
-				obj.total = parseInt(json.total);
-				obj.totalpage = Math.ceil(obj.total / obj.perpage);
-			} else {
-				obj = new _filemanage(json.fid, json.data, json.param);
-				if (_filemanage.selectall.container !== 'filemanage-' + json.fid) {
-					_filemanage.selectall = {
-						position: {},
-						container: '',
-						icos: []
-					};
-					obj.selectInfo();
-				}
-				obj.showIcos();
+			obj = new _filemanage(json.fid, json.data, json.param);
+			if (_filemanage.selectall.container !== 'filemanage-' + json.fid) {
+				_filemanage.selectall = {
+					position: {},
+					container: '',
+					icos: []
+				};
+				obj.selectInfo();
 			}
+			obj.showIcos();
 			obj.url = url;
+			$('.bs-pagination-bar').css('display', 'block');
+			//渲染分页
+			layui.laypage.render({
+				elem: 'laypage-bar', // 元素 id
+				curr: json.param.page, // 当前页
+				count: json.param.total, // 数据总数
+				limit: json.param.perpage, // 每页显示的条数
+				limits: [10, 20, 50, 100, 200, 500, 1000],
+				layout: ['count', 'prev', 'page', 'next', 'limit', 'skip'], // 功能布局
+				jump: function(obj){
+					//只有当当前页和每页显示的条数不一致时才执行
+					if(obj.curr != json.param.page || obj.limit != json.param.perpage){
+						_filemanage.cons[_filemanage.winid].pageClick(obj.curr, obj.limit);
+					}
+				}
+			});
 			//修改初始化时的排列方式指示
 			jQuery('.sizeMenu .icons-thumbnail').attr('iconview', obj.view).find('.mdi').removeClass('mdi-view-module').removeClass('mdi-view-list').addClass(obj.view === 2 ? 'mdi-view-list':'mdi-view-module');
             jQuery('.sizeMenu .icons-thumbnail').attr('iconview', obj.view).find('.mdi').attr('data-original-title',obj.view === 2 ? __lang.deltail_lsit : __lang.medium_icons);
@@ -174,9 +155,8 @@ _filemanage.getData = function (url, callback) {
 			}
 		}
 	}).fail(function(jqxhr, textStatus, error) {
-		l.destroy();
 		jQuery('#filemanage-f-1').html(jqxhr.responseText);
-		jQuery('.allsave,.downAll,.new-buildMenu,.icons-thumbnail').hide();
+		jQuery('.top-container').hide();
 		return false;
 	});
 };
@@ -217,7 +197,11 @@ _filemanage.Arrange = function (obj, id, view) {
 	});
 };
 _filemanage.Disp = function (obj, id, disp) {
+	if (disp == null || isNaN(disp)) {
+        return;
+    }
 	var filemanage = _filemanage.cons[id];
+	if (!filemanage) return;
 	if (filemanage.subfix === 'f') {
 		var fid = filemanage.fid;
 		_explorer.sourcedata.folder[fid]['disp'] = parseInt(disp);
@@ -279,7 +263,6 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 	html = html.replace(/\{username\}/g, data.username);
 	html = html.replace(/\{replynum\}/g, data.replynum ? data.replynum : '0');
 
-
 	html = html.replace(/\{zIndex\}/g, 10);
 	html = html.replace(/\{error\}/g, data.error);
 	html = html.replace(/\{size\}/g, ((data.type === 'folder' || data.type === 'app' || data.type === 'shortcut') ? '' : data.fsize));
@@ -287,8 +270,10 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 	html = html.replace(/\{type\}/g, data.type);
 	html = html.replace(/\{ftype\}/g, data.ftype);
 	html = html.replace(/\{dateline\}/g, data.dateline);
-	html = html.replace(/\{fdateline\}/g, data.fdateline);
+	html = html.replace(/\{fdateline\}/g, data.fdateline?data.fdateline:'');
+	html = html.replace(/\{ffdateline\}/g, data.ffdateline?data.ffdateline:'');
 	html = html.replace(/\{flag\}/g, data.flag);
+	html = html.replace(/\{position\}/g, data.relpath);
 	html = html.replace(/\{dpath\}/g, data.dpath);
 	html = html.replace(/\{from\}/g, data.from);
 	html = html.replace(/\{delusername\}/g, data.username);
@@ -298,6 +283,7 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 	html = html.replace(/\{times\}/g, data.times);
 	html = html.replace(/\{downs\}/g, data.downs);
 	html = html.replace(/\{expireday\}/g, data.expireday);
+	html = html.replace(/\{sharelink\}/g, data.sharelink);
 	html = html.replace(/dsrc=\"\{qrcode\}\"/g, 'src="{qrcode}"');
 	html = html.replace(/dsrc='\{qrcode\}'/g, "src='{qrcode}'");
 	html = html.replace(/\{qrcode\}/g, data.qrcode);
@@ -321,26 +307,17 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 
 	}
 
-	//检查下载和分享菜单
-	//判断下载权限
-	if (!_filemanage.param.download) {
-		el.find('.download').remove();
-		jQuery('.downAll').hide();
-		jQuery('.allsave').hide();
-	}else {
-		jQuery('.allsave').show();
-        jQuery('.downAll').show();
-    }
+	// 鼠标进入事件
+    el.on('mouseenter', function () {
+		jQuery(this).addClass('hover');
+    });
+
+    // 鼠标离开事件
+    el.on('mouseleave', function () {
+		jQuery(this).removeClass('hover');
+    });
 
 	if (this.view < 4) {
-		el.on('mouseenter', function () {
-			jQuery(this).addClass('hover');
-
-		});
-		el.on('mouseleave', function () {
-			jQuery(this).removeClass('hover');
-
-		});
 		el.find('.icoblank_lefttop').on('click', function () {
 			var flag = true;
 			var ell = jQuery(this).parent();
@@ -360,13 +337,16 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 			}
 			var Item = jQuery(this).closest('.Icoblock');
 			var rid = Item.attr('rid');
+			if( _explorer.sourcedata.icos[rid].type == 'folder'){
+                _filemanage.Open(rid);
+                return false;
+            }
 			var flag = true;
 			if ((_hotkey.ctrl && Item.hasClass('Icoselected')) || (Item.hasClass('Icoselected') && _filemanage.selectall.icos.length === 1 && _filemanage.selectall.icos[0] === rid)) {
 				flag = false;
 			}
 			var multi = _hotkey.ctrl ? true : false;
 			_select.SelectedStyle('filemanage-' + self.id, jQuery(this).attr('rid'), flag, multi);
-			//self.createBottom();
 			return false;
 		});
 
@@ -377,15 +357,6 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
         }
 
 	} else { //详细列表时
-		el.bind('mouseenter', function () {
-			jQuery(this).addClass('hover');
-			//return false;
-		});
-		el.bind('mouseleave', function () {
-			jQuery(this).removeClass('hover');
-			//return false;
-		});
-
 		//点击图片和名称直接打开
 
 		el.on('click', function (e) {
@@ -396,13 +367,16 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 			}
 			var Item = jQuery(this).closest('.Icoblock');
 			var rid = Item.attr('rid');
+			if( _explorer.sourcedata.icos[rid].type == 'folder'){
+                _filemanage.Open(rid);
+                return false;
+            }
 			var flag = true;
 			if ((_hotkey.ctrl && Item.hasClass('Icoselected')) || (Item.hasClass('Icoselected') && _filemanage.selectall.icos.length === 1 && _filemanage.selectall.icos[0] === rid)) {
 				flag = false;
 			}
 			var multi = _hotkey.ctrl ? true : false;
 			_select.SelectedStyle('filemanage-' + self.id, Item.attr('rid'), flag, multi);
-			//self.createBottom();
 			return false;
 		});
 		el.find('.selectbox').on('click', function () {
@@ -427,7 +401,6 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 		dfire('click');
 		return false;
 	});
-	//设置右键菜单
 	el.on('contextmenu', function (e) {
 		e = e ? e : window.event;
 		var tag = e.srcElement ? e.srcElement : e.target;
@@ -435,11 +408,18 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 			return true;
 		}
 		var options = {
-			content: contextmenuico(jQuery(this).attr('rid')),
-			show: true,
+			content: contextmenuico(jQuery(this).attr('rid'))
 		}
-		layuiModules.dropdown.reloadData('right_ico',options);
-		layuiModules.dropdown.open('right_ico');
+		layui.dropdown.reloadData('right_ico',options);
+		layui.dropdown.open('right_ico');
+		return false;
+	});
+	el.find('.showrightico').on('click',function(e){
+		var options = {
+			content: contextmenuico(el.attr('rid'))
+		}
+		layui.dropdown.reloadData('right_ico',options);
+		layui.dropdown.open('right_ico');
 		return false;
 	});
 	//检测已选中
@@ -464,14 +444,11 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 
 _filemanage.prototype.setToolButton = function () { //设置工具栏
 	var rids = _filemanage.selectall.icos;
-	var data = _explorer.sourcedata.icos[rids[0]];
-	var el = jQuery('.navtopheader .shareMenu').empty();
-	if (!rids.length) {
-		return;
-	}
+	var data = _explorer.sourcedata.icos[rids[0]] || {};
+	var el = jQuery('.topmenu .shareMenu').empty();
 	var html = jQuery('#template_toolButton').html();
 	//替换rid
-	html = html.replace(/\{rid\}/ig, rids[rids.length - 1]);
+	html = html.replace(/\{rid\}/ig, rids[rids.length - 1] || '');
 	if (rids.length === 1 && data.type === 'folder') { //单选中目录时，粘贴到此目录内部
 		html = html.replace(/\{fid\}/g, data.fid);
 	} else {
@@ -479,15 +456,21 @@ _filemanage.prototype.setToolButton = function () { //设置工具栏
 	}
 	el.html(html);
 
-	//过滤单选和多选的情况
+	//过滤选择的情况
 	if (rids.length > 1) { //多选
 		el.find('.single').remove();
 	} else if (rids.length === 1) { //单选
 		el.find('.multi').remove();
 	}
+	if (rids.length > 0) {//有选中
+		el.find('.any').remove();
+	} else { // 没有选中
+		el.find('.single, .multi, .onlyone').remove();
+	}
 	//判断下载权限
 	var downloadprem = 0; // 默认值
 	var renameprem = 0;
+	var openprem = 0;
     if (_filemanage && _filemanage.param) {
 		if (_filemanage.param.download) {
 			downloadprem = _filemanage.param.download;
@@ -495,19 +478,24 @@ _filemanage.prototype.setToolButton = function () { //设置工具栏
 		if (_filemanage.param.rename) {
 			renameprem = _filemanage.param.rename;
 		}
+		if (_filemanage.param.open) {
+			openprem = _filemanage.param.open;
+		}
     }
     //下载权限
     if (!downloadprem) {
 		el.find('.download,.downpackage,.downAll,.allsave').remove();
-		jQuery('.downAll').hide();
-		jQuery('.allsave').hide();
-	}else {
-		jQuery('.allsave').show();
-        jQuery('.downAll').show();
-    }
+	}
 	//判断重命名权限
 	if (!renameprem) {
 		el.find('.rename').remove();
+	}
+	if (!openprem) {
+		el.find('.open,.openwith').remove();
+	}
+	//没有选中且没有目录时，不显示属性
+	if (rids.length < 1 && !_filemanage.fid) {
+		el.find('.property').remove();
 	}
 
 	//打开方式
@@ -519,30 +507,77 @@ _filemanage.prototype.setToolButton = function () { //设置工具栏
 		if (subdata === true) {
 			el.find('.openwith').remove();
 		} else if (subdata === false) {
-			el.find('.openwith').remove();
 			el.find('.open').remove();
-		} else if (subdata.length === 1) {
-			el.find('.openwith').remove();
-		} else if (subdata.length > 1) {
-			for (var i = 0; i < subdata.length; i++) {
+		} else if (subdata.length > 0) {
+			for (i = 0; i < subdata.length; i++) {
 				info += '<li><a class="dropdown-item" onClick="_filemanage.Open(\'' + data.rid + '\',\'' + subdata[i].extid + '\')" href="javascript:;"><img class="filee-icon" src="' + subdata[i].icon + '"><span class="file-text">' + subdata[i].name + '</span></a></li>';
 			}
-			el.find('.openwith').find('ul.dropdown-menu').html(info);
+			//增加选择默认
+			info +='<li><hr class="dropdown-divider"></li>';
 		}
+		info +='<li class="browserOpen"><a class="dropdown-item" onClick="_filemanage.browserOpen(\''+data.dpath+'\',\'' + data.name + '\');" href="javascript:;"><i class="mdi mdi-web pe-2"></i>'+__lang.open_browser+'</a></li>';
+		el.find('.openwith').find('ul.dropdown-menu').html(info);
+	}
+	//过滤仅文件时才显示的情况
+	if (data.type === 'folder') {
+		el.find('.onlyfolder').remove();
 	}
 	_filemanage.SetMoreButton();
 };
 
 _filemanage.SetMoreButton = function () {
-	var el = $('.navtopheader .toolButtons');
-	if (!el.length) {
-		return;
-	}
-	var yunfileButton = el.find('.yunfile-btnMenu');
-	yunfileButton.find('button').hide();
-	jQuery('[data-toggle="tooltip"]').tooltip();
-};
+	var el = $('.topmenu .top-left');
+	if (!el.length) return;
 
+	var yunfileButton = el.find('.yunfile-btnMenu');
+	var moreMenu = el.find('.yunfile-moreMenu');
+	if (!yunfileButton.length || !moreMenu.length) return;
+
+	var width = el.width() - moreMenu.outerWidth(true);
+    if (width <= 0) return;
+	
+	yunfileButton.children().hide();
+	var totalWidth = 40;
+	yunfileButton.children().each(function() {
+		var el1 = $(this);
+		el1.show();
+		var btnWidth = el1.outerWidth(true);
+		if (totalWidth + btnWidth > (width - 40)) {
+			el1.hide();
+		} else {
+			totalWidth += btnWidth;
+		}
+	});
+
+	var classNames = [
+		'open', 'copy', 'rename', 'cut', 'download', 
+		'downpackage', 'delete', 'share', 'collect', 
+		'paste', 'openwith', 'history', 'dynamic', 'property'
+	];
+
+	var hasHide = false;
+	yunfileButton.children().each(function () {
+		var el1 = jQuery(this);
+		for (var i = 0; i < classNames.length; i++) {
+			var className = classNames[i];
+			if (el1.hasClass(className)) {
+				var target = moreMenu.find('.' + className);
+				if (el1.is(':hidden')) {
+					target.show();
+					hasHide = true;
+				} else {
+					target.hide();
+				}
+			}
+		}
+	});
+	if (hasHide) {
+		moreMenu.show();
+	} else {
+		moreMenu.hide();
+	}
+};
+//显示模板数据
 _filemanage.prototype.showIcos = function (ext) {
 	//排序数据
 	var self = this;
@@ -556,7 +591,11 @@ _filemanage.prototype.showIcos = function (ext) {
 	this.createIcosContainer();
 	//var container=jQuery('#'+containerid+' .js-file-item-tpl');
 	var data_sorted = null;
+	if (this.keyword) {
+		data_sorted = _filemanage.Sort(_filemanage.Search(this.data, this.keyword), this.disp, this.asc);
+	} else {
 		data_sorted = _filemanage.Sort(this.data, this.disp, this.asc);
+	}
 	if (ext) {
 		data_sorted = _file.Searchext(data_sorted, ext);
 	}
@@ -571,26 +610,8 @@ _filemanage.prototype.showIcos = function (ext) {
 	window.setTimeout(function () {
 		_filemanage.stack_run(self.id);
 	}, 1);
-	//增加底部信息
-	this.pageloadding = false;
-};
-_filemanage.prototype.appendIcos = function (data) {
-	var self = this;
-	if (_filemanage.showicosTimer[this.winid]) {
-		window.clearTimeout(_filemanage.showicosTimer[this.winid]);
-	}
-	_filemanage.stack_data[self.winid] = Array();
-	for (var i in data) {
-		//this.data[i]=data[i];
-		_filemanage.stack_data[self.winid].push({
-			data: data[i],
-			"obj": self
-		});
-	}
-	window.setTimeout(function () {
-		_filemanage.stack_run(self.winid);
-	}, 1);
-	this.pageloadding = false;
+	//刷新高度
+	_explorer.Scroll();
 };
 function contextmenuico(rid) {
 	if (!rid) {
@@ -660,28 +681,29 @@ function contextmenuico(rid) {
         return;
     }
     //判断打开方式
-    var subdata = getExtOpen(obj.type == 'shortcut' ? obj.tdata : obj);
-    if (subdata === true) {
-        el.find('.openwith').remove();
-    } else if (subdata === false) {
-        el.find('.openwith').remove();
-        el.find('.open').remove();
-    } else if (subdata.length == 1) {
-        el.find('.openwith').remove();
-    } else if (subdata.length > 1) {
-        var html = '';
+	var html = '';
+	var subdata = getExtOpen(obj.type == 'shortcut' ? obj.tdata : obj);
+	if (subdata === true) {
+		el.find('.openwith').remove();
+	} else if (subdata === false) {
+		el.find('.open').remove();
+	} else if (subdata.length > 0) {
 		for (var i = 0; i < subdata.length; i++) {
-			html += '<li class="menu-item" onClick="_filemanage.Open(\'' + rid + '\',\'' + subdata[i].extid + '\');jQuery(\'#right_contextmenu\').hide();jQuery(\'#shadow\').hide();return false;" title="' + subdata[i].name + '"><div class="layui-menu-body-title dropdown-item">';
+			html += '<li class="menu-item" onClick="_filemanage.Open(\'' + rid + '\',\'' + subdata[i].extid + '\');" title="' + subdata[i].name + '"><div class="layui-menu-body-title dropdown-item">';
 			if (subdata[i].icon) {
 				html += '<span class="pe-2"><img width="24px" height="24px" src=' + subdata[i].icon + '></span>';
 			}
 			html += subdata[i].name;
 			html += '</div></li>';
 		}
-		el.find('.openwithdata').html(html);
-    } else {
-        el.find('.openwith').remove();
-    }
+		//增加选择默认
+		html +='<li class="layui-menu-item-divider"><div class="layui-menu-body-title dropdown-item"></div></li>';
+	}
+	
+	html +='<li class="layui-menu-item-parent menu-item browserOpen" onClick="_filemanage.browserOpen(\''+obj.dpath+'\',\'' + obj.name + '\');">';
+	html +='<div class="layui-menu-body-title dropdown-item"><i class="mdi mdi-web pe-2"></i>'+__lang.open_browser+'</div>';
+	html +='</li>';
+	el.find('.openwithdata').html(html);
 
     //去除多余的分割线
     el.find('.layui-menu-item-divider').each(function () {
@@ -763,11 +785,10 @@ _filemanage.prototype.createIcosContainer = function () {
 				return true;
 			}
 			var options = {
-				content: contextmenubody(self.fid),
-				show: true
+				content: contextmenubody(self.fid)
 			}
-			layuiModules.dropdown.reloadData('right_ico',options);
-			layuiModules.dropdown.open('right_ico');
+			layui.dropdown.reloadData('right_ico',options);
+			layui.dropdown.open('right_ico');
 			return false;
 		})
 		.on('click', function (e) {
@@ -787,7 +808,8 @@ _filemanage.prototype.createIcosContainer = function () {
 				self.selectInfo();
 			}
 		});
-		jQuery(document).off('click', '.select-all').on('click', '.select-all', function() {
+		jQuery('.middlecenter').off('click', '.select-all').on('click', '.select-all', function(e) {
+			e.stopPropagation();
 			var el = jQuery(this);
 			var selectall = true;
 			if (el.hasClass('Icoselected')) {
@@ -810,25 +832,9 @@ _filemanage.prototype.createIcosContainer = function () {
 			});
 			self.selectInfo();
 		});
-	jQuery(document).off('click.cselect').on('click.cselect', '.mdi-close', function () {
-		jQuery('.navtopheader').css('display', 'none');
-		el.find('.Icoblock').removeClass('Icoselected');
-		_filemanage.selectall.icos = [];
-	});
 	_select.init(containerid);
 	jQuery('#' + containerid).off('click', '.detail_header:not(.detail_header_select)').on('click', '.detail_header:not(.detail_header_select)', function () {
 		_filemanage.Disp(this, self.id, parseInt(jQuery(this).attr('disp')));
-	});
-	el.closest('.scroll-srcollbars').scroll(function () {
-		var el = jQuery(this);
-		if (el.height() + el.scrollTop() >= el.children().first().height()) {
-			if (self.currentpage >= self.totalpage || self.pageloadding) {
-				return;
-			}
-			self.pageloadding = true;
-			self.currentpage++;
-			self.pageClick(self.currentpage);
-		}
 	});
 	if (this.fid) {
 		jQuery('.wangpan-upload-file').each(function () {
@@ -843,13 +849,6 @@ _filemanage.prototype.createIcosContainer = function () {
 
 };
 
-_filemanage.prototype.createBottom = function () {
-	//创建right_bottom
-	var right_bottom = document.createElement('div');
-	right_bottom.className = "filemanage-bottom";
-	right_bottom.id = 'bottom_content_' + this.winid + '_' + this.id;
-	document.getElementById('content_' + this.winid).appendChild(right_bottom);
-};
 _filemanage.prototype.selectInfo = function () {
 	var self = this;
 	if (this.selectinfoTimer) {
@@ -860,62 +859,52 @@ _filemanage.prototype.selectInfo = function () {
 	}, 200);
 };
 _filemanage.prototype._selectInfo = function () {
-
 	//设置全选框信息
 	//设置全选按钮的文字
 	var sum = _filemanage.selectall.icos.length;
 	var total = jQuery('#filemanage-' + this.id).find('.Icoblock').length;
-	var html = jQuery('#template_file').html();
 	if (sum > 0) { //有选中
-		jQuery('.navtopheader').css('display', 'block');
-		jQuery('.navtopheader').html(html);
-		jQuery('.selectall-box .select-info').html('<span class="num">' + sum + '</span>个选中');
-		jQuery('.docunment-allfile').hide();
+		$('.select-info').html('已选<a href="javascript:;" class="num">' + sum + '</a>项');
 		if (sum >= total) { //全部选中
 			jQuery('.select-all').addClass('Icoselected');
-			jQuery('.select-all').removeClass('mdi-checkbox-intermediate').addClass('mdi-checkbox-marked');
+			jQuery('.select-all').removeClass('mdi-checkbox-intermediate mdi-checkbox-blank-outline').addClass('mdi-checkbox-marked text-primary');
 			jQuery('.select-all').attr('title', '取消全选');
 		} else { //部分选中
-			jQuery('.select-all').removeClass('mdi-checkbox-marked').addClass('mdi-checkbox-intermediate');
+			jQuery('.select-all').removeClass('mdi-checkbox-marked mdi-checkbox-blank-outline').addClass('mdi-checkbox-intermediate text-primary');
 			jQuery('.select-all').removeClass('Icoselected');
 			jQuery('.select-all').attr('title', '全选');
 		}
 	} else { //没有选中
-		jQuery('.navtopheader').css('display', 'none');
-		jQuery('.navtopheader').html('');
-		jQuery('.selectall-box').removeClass('Icoselected');
-		jQuery('.selectall-box .select-info').html(this.view < 4 ? '全选' : '');
-		jQuery('.docunment-allfile').show();
+		jQuery('.select-all').removeClass('Icoselected mdi-checkbox-marked mdi-checkbox-intermediate text-primary').addClass('mdi-checkbox-blank-outline').attr('title', '全选');
+		$('.select-info').html($('.select-info').attr('data-title'));
 	}
 	this.setToolButton(); //设置头部工具菜单；
 	return false;
 };
-_filemanage.prototype.PageInfo = function () {
-	return;
-};
 
-_filemanage.prototype.pageClick = function (page) {
+_filemanage.prototype.pageClick = function (page, perpage) {
 	var self = this;
 	this.pageloadding = true;
 	if (!page) {
 		page = 1;
 	}
-	this.currentpage = page;
+	if (!perpage) {
+		perpage = _filemanage.perpage;
+	}
 	var url = self.url
 		.replace(/&disp\=\d/ig, '')
 		.replace(/&asc\=\d/ig, '')
 		.replace(/&iconview\=\d/ig, '')
 		.replace(/&page\=\d+/ig, '')
 		.replace(/&fid\=\w*(&|$)/, '&')
+		.replace(/&perpage\=\w*(&|$)/, '&')
 		.replace(/&t\=\d+/, '');
 	url = url.replace(/&+$/ig, '');
-	_filemanage.getData(url + '&disp=' + this.disp + '&asc=' + this.asc + '&iconview=' + this.view + '&page=' + page + '&t=' + new Date().getTime(), function () {
-		self.PageInfo();
+	_filemanage.getData(url + '&disp=' + this.disp + '&asc=' + this.asc + '&iconview=' + this.view + '&page=' + page + '&perpage=' + perpage + '&t=' + new Date().getTime(), function () {
 	});
 };
 
 _filemanage.stack_run = function (winid) {
-	//if(_filemanage.showicosTimer[winid]) window.clearTimeout(_filemanage.showicosTimer[winid]);
 	if (_filemanage.stack_data[winid].length > 0) {
 		var obj = _filemanage.stack_data[winid][0].obj;
 		for (var i = 0; i < _filemanage.speed; i++) {
@@ -1111,14 +1100,6 @@ _filemanage.Open = function (rid, extid, title) {
 	if (obj.type === 'link') {
 		window.open(data.url);
 		return;
-	} else if (obj.type === 'dzzdoc') {
-		obj.url = "index.php?mod=document&icoid=" + obj.id;
-		if(atdingding){ 
-			window.open( encodeURI(SITEURL+"index.php?mod=dingtalk&op=loginfromding&redirecturl="+encodeURIComponent(obj.url)) );
-		}else{
-			window.open(obj.url);
-		} 
-		return;
 	} else if (obj.type === 'folder') {
 		_explorer.getRightContent(data.oid, 'filelist');
 		return false;
@@ -1128,6 +1109,7 @@ _filemanage.Open = function (rid, extid, title) {
 		extid = getExtOpen(data, true);
 	}
 	if (extid) {
+		var extdata = _explorer.extopen.all[extid];
 		var extdata_url = extopen_replace(data, extid);
 		if (extdata_url) {
 			extdata_url = extdata_url.replace(/{\w+}/g, '');
@@ -1143,7 +1125,20 @@ _filemanage.Open = function (rid, extid, title) {
 				if(atdingding){
 					var extdata_url=encodeURI(SITEURL+"index.php?mod=dingtalk&op=loginfromding&redirecturl="+encodeURIComponent(extdata_url));
 				}
-				window.open(extdata_url);
+				if(extdata && extdata.open == 1){
+					layer.open({
+						type:2,
+						title: title || data.name || extdata.name || '打开文件',
+						area: window.innerWidth < 768 ? ['100%','100%'] : ['70%', '70%'],
+						shade:0,
+						shadeClose:false,
+						content: extdata_url,
+						maxmin:true,
+						resize:true
+					});
+				}else{
+					window.open(extdata_url);
+				}
 			}
 		}
 	} else {
@@ -1290,9 +1285,11 @@ _filemanage.property = function (rid, isfolder) {
 				ico = _explorer.sourcedata.icos[_filemanage.selectall.icos[i]];
 				dpaths.push(ico.dpath);
 			}
-		} else {
+		} else if (rid) {
 			ico = _explorer.sourcedata.icos[rid];
 			dpaths = [ico.dpath];
+		} else {
+			dpaths = ['fid_'+_filemanage.fid];
 		}
 		path = encodeURIComponent(dpaths.join(','));
 	}
@@ -1521,3 +1518,6 @@ _filemanage.showTemplatenoFile = function (containid, total) {
 		jQuery('#' + containid).find('.emptyPage').remove();
 	}
 }
+_filemanage.browserOpen = function(dpath, name) {
+	window.open(SITEURL + 'index.php?mod=io&op=fileOut&path=' + dpath + '&filename=' + name);
+};

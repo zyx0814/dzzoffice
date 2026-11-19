@@ -1,30 +1,25 @@
-<div class="middlecenter scroll-100 scroll-srcollbars">      	
+<div class="middlecenter">      	
      <!--文件列表开始-->
-     <div id="filemanage-collect-1" class="loadingmiddlecon"></div>
+     <div id="filemanage-collect-1" class="loadingmiddlecon">
+          <!--{template loadingmiddlecon}-->
+     </div>
      <!--文件列表结束-->
 </div>
-<div id="template_middleicon" style="display:none">
-<!--{template template_file_middleicon}-->
-</div>
-<div id="template_detaillist"  style="display:none">
+<div id="template_detaillist" style="display:none">
 <!--{template template_file_detaillist_cat}-->
 </div>
-<div id="template_toolButton" style="display:none">
-<!--{template template_file_toolButton}-->
-</div>
-<div id="template_file" style="display:none">
-<!--{template template_file_navtopfile}-->
-</div>
 <div id="template_nofile_notice" style="display:none">
-     <div class="emptyPage">
+     <div class="emptyPage user-select-none">
 	<img src="{MOD_PATH}/images/noFilePage-collect.png"/>
 	<p class="emptyPage-text">{lang no_collect}</p>
 </div>
 </div>
 <script type="text/javascript">
    $(document).ready(function(e) {
-        _filemanage.getData(_explorer.appUrl+'&op=collection&do=filelist&sid=collect-1',function(obj){
-			jQuery('span.total').html(obj.total);
-		});
+     $('.referer_path').val("");
+     $('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang collect}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
+     _filemanage.getData(_explorer.appUrl+'&op=collection&do=filelist&sid=collect-1',function(obj){
+          jQuery('span.total').html(obj.total);
+     });
     })
 </script>
