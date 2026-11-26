@@ -395,20 +395,32 @@ class io_dzz extends io_api {
             $vperm = (!isset($setting['fileVersion']) || $setting['fileVersion']) ? true : false;
             //版本数量限制
             $vnumlimit = isset($setting['fileVersionNumber']) ? intval($setting['fileVersionNumber']) : 0;
-            //当上传版本开启，上传版本数量不限制；或者上传版本开启，文件版本数量未达到上限：设置当前文件为最新版本
-            if ($vperm && (!$vnumlimit || ($vnumlimit && ($versionnum < $vnumlimit)))) {
-                $covertype = 1;
-                //当上传版本关闭，并且文件包含版本；或者上传版本开启，并且版本数量达到上限：剔除最老版本，并设置新文件为主版本
-            } elseif ((!$vperm && $versionnum > 0) || ($vperm && $vnumlimit && $versionnum >= $vnumlimit)) {
-                $covertype = 2;
-                //当上传版本关闭，且当前文件不含有版本：替换当前文件
-            } elseif (!$vperm && !$versionnum) {
+            if ($vperm) {//版本功能开启
+                if ($vnumlimit <= 0 || $versionnum < $vnumlimit) {
+                    //开启版本、无限制 / 没到上限：新增版本并设置当前文件为最新版本
+                    $covertype = 1;
+                } else {
+                    //开启版本，并且已经达到上限：剔除最老版本，并设置新文件为主版本
+                    $covertype = 2;
+                }
+            } else {
+                //版本功能关闭：直接替换当前文件，不生成版本
                 $covertype = 0;
             }
+            //当上传版本开启，上传版本数量不限制；或者上传版本开启，文件版本数量未达到上限：设置当前文件为最新版本
+            // if ($vperm && (!$vnumlimit || ($vnumlimit && ($versionnum < $vnumlimit)))) {
+            //     $covertype = 1;
+            //     //当上传版本关闭，并且文件包含版本；或者上传版本开启，并且版本数量达到上限：剔除最老版本，并设置新文件为主版本
+            // } elseif ((!$vperm && $versionnum > 0) || ($vperm && $vnumlimit && $versionnum >= $vnumlimit)) {
+            //     $covertype = 2;
+            //     //当上传版本关闭，且当前文件不含有版本：替换当前文件
+            // } elseif (!$vperm && !$versionnum) {
+            //     $covertype = 0;
+            // }
         }
         if ($covertype) {
             if ($covertype == 2) {
-                $vinfo = DB::fetch_first("select min(dateline),vid from %t where rid = %s ", ['resources_version', $icoarr['rid']]);
+                $vinfo = DB::fetch_first("SELECT vid,dateline FROM %t WHERE rid = %s ORDER BY dateline ASC LIMIT 1", ['resources_version', $icoarr['rid']]);
                 C::t('resources_version')->delete_by_vid($vinfo['vid'], $icoarr['rid']);
             }
             $setarr = [
@@ -934,7 +946,7 @@ class io_dzz extends io_api {
             'fname' => $fname,
             'flag' => $flag,
             'disp' => 0,
-            'iconview' => 4,
+            'iconview' => 3,
             'innav' => 0,
             'isdelete' => 0
         ];
@@ -1597,19 +1609,31 @@ class io_dzz extends io_api {
         $vperm = (!isset($_G['setting']['fileVersion']) || $_G['setting']['fileVersion']) ? true : false;
         //版本数量限制
         $vnumlimit = isset($_G['setting']['fileVersionNumber']) ? intval($_G['setting']['fileVersionNumber']) : 0;
-        //当上传版本开启，上传版本数量不限制；或者上传版本开启，文件版本数量未达到上限：设置当前文件为最新版本
-        if ($vperm && (!$vnumlimit || ($vnumlimit && ($versionnum < $vnumlimit)))) {
-            $covertype = 1;
-            //当上传版本关闭，并且文件包含版本；或者上传版本开启，并且版本数量达到上限：剔除最老版本，并设置新文件为主版本
-        } elseif ((!$vperm && $versionnum > 0) || ($vperm && $vnumlimit && $versionnum >= $vnumlimit)) {
-            $covertype = 2;
-            //当上传版本关闭，且当前文件不含有版本：替换当前文件
-        } elseif (!$vperm && !$versionnum) {
+        if ($vperm) {//版本功能开启
+            if ($vnumlimit <= 0 || $versionnum < $vnumlimit) {
+                //开启版本、无限制 / 没到上限：新增版本并设置当前文件为最新版本
+                $covertype = 1;
+            } else {
+                //开启版本，并且已经达到上限：剔除最老版本，并设置新文件为主版本
+                $covertype = 2;
+            }
+        } else {
+            //版本功能关闭：直接替换当前文件，不生成版本
             $covertype = 0;
         }
+        // //当上传版本开启，上传版本数量不限制；或者上传版本开启，文件版本数量未达到上限：设置当前文件为最新版本
+        // if ($vperm && (!$vnumlimit || ($vnumlimit && ($versionnum < $vnumlimit)))) {
+        //     $covertype = 1;
+        //     //当上传版本关闭，并且文件包含版本；或者上传版本开启，并且版本数量达到上限：剔除最老版本，并设置新文件为主版本
+        // } elseif ((!$vperm && $versionnum > 0) || ($vperm && $vnumlimit && $versionnum >= $vnumlimit)) {
+        //     $covertype = 2;
+        //     //当上传版本关闭，且当前文件不含有版本：替换当前文件
+        // } elseif (!$vperm && !$versionnum) {
+        //     $covertype = 0;
+        // }
         if ($covertype) {
             if ($covertype == 2) {
-                $vinfo = DB::fetch_first("select min(dateline),vid from %t where rid = %s ", ['resources_version', $icoarr['rid']]);
+                $vinfo = DB::fetch_first("SELECT vid,dateline FROM %t WHERE rid = %s ORDER BY dateline ASC LIMIT 1", ['resources_version', $icoarr['rid']]);
                 C::t('resources_version')->delete_by_vid($vinfo['vid'], $icoarr['rid']);
             }
             $setarr = [

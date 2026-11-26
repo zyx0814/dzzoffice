@@ -306,6 +306,7 @@ $lang = [
     'default_folder_name' => '新建文件夹',
     'downpackage' => '打包下载',
     'iconview_2' => '中等图标',
+    'iconview_3' => '超大图标',
     'iconview_4' => '详细列表',
     'upload' => '上传',
     'uploadfile' => '上传文件',

@@ -306,6 +306,7 @@ $lang = [
     'default_folder_name' => 'New Folder',
     'downpackage' => 'Download Package',
     'iconview_2' => 'Medium Icons',
+    'iconview_3' => 'Extra-large icon',
     'iconview_4' => 'Detailed List',
     'upload' => 'Upload',
     'uploadfile' => 'Upload File',

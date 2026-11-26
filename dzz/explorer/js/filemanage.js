@@ -82,13 +82,6 @@ _filemanage.getData = function (url, callback) {
 			}
 			_explorer.topMenu(location.hash.replace('#',''),_filemanage.fid);
 			var obj = null;
-			if (json.param && json.param.view == 1) {
-				json.param.view = 2;
-			}
-			// 这里限制只接受2、4的view，因为可能会存在其他view导致功能异常
-			if (json.param && (json.param.view != 2 && json.param.view != 4)) {
-				json.param.view = 2;
-			}
 			obj = new _filemanage(json.sid, json.data, json.param);
 			if (_filemanage.selectall.container !== 'filemanage-' + json.sid) {
 				_filemanage.selectall = {
@@ -117,9 +110,18 @@ _filemanage.getData = function (url, callback) {
 				}
 			});
 			//修改初始化时的排列方式指示
-			jQuery('.sizeMenu .icons-thumbnail').attr('iconview', obj.view).find('.mdi').removeClass('mdi-view-module').removeClass('mdi-view-list').addClass(obj.view === 2 ? 'mdi-view-list':'mdi-view-module');
-            jQuery('.sizeMenu .icons-thumbnail').attr('iconview', obj.view).find('.mdi').attr('data-original-title',obj.view === 2 ? __lang.deltail_lsit : __lang.medium_icons);
-			jQuery('.sizeMenu .icons-thumbnail').attr('folderid', obj.id);
+			var toggleIcon = jQuery('.view-toggle-icon');
+			toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list');
+			if (obj.view == 2) {
+				toggleIcon.addClass('mdi-view-module');
+			} else if (obj.view == 3) {
+				toggleIcon.addClass('mdi-view-grid');
+			} else if (obj.view == 4) {
+				toggleIcon.addClass('mdi-view-list');
+			}
+			jQuery('.dropdown-menu .icons-thumbnail').removeClass('active');
+			jQuery('.dropdown-menu .icons-thumbnail[iconview="'+obj.view+'"]').addClass('active');
+			jQuery('.dropdown-menu .icons-thumbnail').attr('folderid', obj.id);
 			if (typeof (callback) === 'function') {
 				callback(obj);
 			}
@@ -145,12 +147,22 @@ _filemanage.Arrange = function (obj, id, view) {
 	var filemanage = _filemanage.cons[id];
 
 	if (!view) {
-		view = (parseInt(el.attr('iconview')) < 4 ? 4 : 2);
+		view = parseInt(el.attr('iconview'));
 	} else {
 		view = view * 1;
 	}
-	jQuery('.sizeMenu .icons-thumbnail').attr('iconview', view).find('.mdi').removeClass('mdi-view-module').removeClass('mdi-view-list').addClass(view === 2 ?  'mdi-view-list':'mdi-view-module');
-    jQuery('.sizeMenu .icons-thumbnail').attr('iconview', view).find('.mdi').attr('data-original-title',view === 2 ? __lang.deltail_lsit : __lang.medium_icons);
+	jQuery('.dropdown-menu .icons-thumbnail').removeClass('active');
+    jQuery(obj).addClass('active');
+	// 切换顶部下拉触发器图标
+    var toggleIcon = jQuery('.view-toggle-icon');
+    toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list');
+    if (view == 2) {
+        toggleIcon.addClass('mdi-view-module');
+    } else if (view == 3) {
+        toggleIcon.addClass('mdi-view-grid');
+    } else if (view == 4) {
+        toggleIcon.addClass('mdi-view-list');
+    }
 	if (filemanage.subfix === 'f') {
 		var fid = _filemanage.fid;
 		if (fid > 0 && _explorer.Permission_Container('admin', fid)) {
@@ -535,8 +547,9 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 
 	if (this.view < 4) {
 		el.find('.icoblank_lefttop').on('click', function () {
+			e.stopPropagation();
 			var flag = true;
-			var ell = jQuery(this).parent();
+			var ell = jQuery(this).closest('.Icoblock');
 			var rid = el.attr('rid');
 			if (ell.hasClass('Icoselected')) {
 				flag = false;
@@ -571,6 +584,7 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 	} else { //详细列表时
 		//点击图片和名称直接打开
 		el.on('click', function (e) {
+			e.stopPropagation();
 			e = e ? e : window.event;
 			var tag = e.srcElement ? e.srcElement : e.target;
 			if (/input|textarea/i.test(tag.tagName)) {
@@ -1393,12 +1407,13 @@ _filemanage.get_template = function (sid, whole, disp, asc) {
 			case 0:
 			case 1:
 			case 2:
-			case 3:
 				str = jQuery('#template_middleicon').html();
 				break;
-			case 4:
+			case 3:
+				str = jQuery('#template_superlargeicon').html();
+				break;
+			default:
 				str = jQuery('#template_detaillist').html();
-				//替换
 				break;
 		}
 		//替换参数
@@ -1415,10 +1430,12 @@ _filemanage.get_template = function (sid, whole, disp, asc) {
 			case 0:
 			case 1:
 			case 2:
-			case 3:
 				str = jQuery('#template_middleicon .js-file-item-tpl').html();
 				break;
-			case 4:
+			case 3:
+				str = jQuery('#template_superlargeicon .js-file-item-tpl').html();
+				break;
+			default:
 				str = jQuery('#template_detaillist .js-file-item-tpl').html();
 				break;
 		}
@@ -1491,7 +1508,7 @@ _filemanage.Open = function (rid, extid, title) {
 				if(atdingding){
 					var extdata_url=encodeURI(SITEURL+"index.php?mod=dingtalk&op=loginfromding&redirecturl="+encodeURIComponent(extdata_url));
 				}
-				if(extdata && extdata.open == 1){
+				if(extdata && extdata.open < 1){
 					layer.open({
 						type:2,
 						title: title || data.name || extdata.name || '打开文件',

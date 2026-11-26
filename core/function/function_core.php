@@ -371,7 +371,14 @@ function urlsafe_b64decode($string) {
  * // 4. 最终密钥：md5('1|secret_key')
  */
 function dzzencode($string, $key = '', $expiry = 0, $ckey_length = 0) {
-    $key = md5($key != '' ? $key : getglobal('setting/authkey'));
+    if ($key) {
+        $tarr = explode('|', $key);
+        foreach ($tarr as $idx => $val) {
+            if ($gval = getglobal($val)) $tarr[$idx] = $gval;
+        }
+        $key = implode('|', $tarr);
+    }
+    $key = md5($key ?: getglobal('setting/authkey'));
     return urlsafe_b64encode(authcode($string, 'ENCODE', $key, $expiry, $ckey_length));
 }
 

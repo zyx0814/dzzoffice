@@ -47,7 +47,7 @@
 		<!--{else}-->
 		var iconview = '';
 		if (_explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.iconview) {
-			var iconview = '&iconview='+ (parseInt(jQuery('.sizeMenu .icons-thumbnail').attr('iconview')) < 4 ? 2 : 4);
+			var iconview = '&iconview=' + parseInt(jQuery('.dropdown-menu .icons-thumbnail.active').attr('iconview'));
 		}
         _filemanage.getData(_explorer.appUrl+'&op=explorerfile&do=filelist&sid=f-'+fid+iconview);
 		<!--{/if}-->

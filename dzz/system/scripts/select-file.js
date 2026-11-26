@@ -107,7 +107,7 @@ _selectfile.get_template = function (sid, whole, disp, asc) {
             case 3:
                 str = jQuery('#template_middleicon').html();
                 break;
-            case 4:
+            default:
                 str = jQuery('#template_detaillist').html();
                 //替换
                 break;
@@ -129,7 +129,7 @@ _selectfile.get_template = function (sid, whole, disp, asc) {
             case 3:
                 str = jQuery('#template_middleicon .js-file-item-tpl').html();
                 break;
-            case 4:
+            default:
                 str = jQuery('#template_detaillist .js-file-item-tpl').html();
                 break;
         }

@@ -101,10 +101,30 @@
             </div>
             <div class="top-right">
                 <ul class="sizeMenu pull-right">
-                    <li class="listchange">
-                        <a class="icons-thumbnail dcolor" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="4" >
-                            <i class="mdi mdi-view-list" data-toggle="tooltip" data-placement="bottom" title="iconview"></i>
+                    <li class="listchange dropdown">
+                        <a class="dropdown-toggle dcolor view-toggle" href="javascript:;" role="button" data-toggle="dropdown" aria-expanded="false">
+                            <i class="mdi mdi-view-list view-toggle-icon" data-toggle="tooltip" data-placement="bottom" title="视图切换"></i>
                         </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item icons-thumbnail active" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="2">
+                                    <i class="mdi mdi-view-module"></i>
+                                    <span class="file-text">{lang iconview_2}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item icons-thumbnail" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="3">
+                                    <i class="mdi mdi-view-grid"></i>
+                                    <span class="file-text">{lang iconview_3}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item icons-thumbnail" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="4">
+                                    <i class="mdi mdi-view-list"></i>
+                                    <span class="file-text">{lang iconview_4}</span>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                     <li class="rightswitch">
                         <a href="javascript:;" class="toggRight dcolor">
@@ -138,6 +158,9 @@
 </div>
 <div id="template_middleicon" style="display:none">
 <!--{template template_file_middleicon}-->
+</div>
+<div id="template_superlargeicon" style="display:none">
+<!--{template template_file_superlargeicon}-->
 </div>
 <div id="template_toolButton" style="display:none">
 <!--{template template_file_toolButton}-->

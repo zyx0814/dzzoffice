@@ -64,7 +64,8 @@ _explorer.getRightContent = function (fid,dos) { //处理右侧页面加载
 		path = '&bz='+_explorer.sourcedata.icos[fid].dpath;
 	}
 	var view = $('.icons-thumbnail').attr('iconview') || '2';
-	_filemanage.getData(_explorer.appUrl+'&op=file&do='+dos+'&view='+view+'&sid='+sid+'&fid=f-'+fid+path);
+	var perpage = _filemanage.perpage || 100;
+	_filemanage.getData(_explorer.appUrl+'&op=file&do='+dos+'&view='+view+'&perpage='+perpage+'&sid='+sid+'&fid=f-'+fid+path);
 	_explorer.Scroll();
 };
 
