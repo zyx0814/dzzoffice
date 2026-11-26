@@ -81,7 +81,7 @@ class helper_page {
             $multipage = ($curpage - $offset > 1 && $pages > $page ? '<li class="page-item"><a href="' . (self::mpurl($mpurl, $pagevar, 1)) . ($ajaxtarget && $autogoto ? '#' : $a_name) . '" title="第一页" class="page-link first"' . $ajaxtarget . '>1 ' . $dot . '</a></li>' : '') .
                 ($curpage > 1 && !$simple ? '<li class="page-item"><a href="' . (self::mpurl($mpurl, $pagevar, $curpage - 1)) . ($ajaxtarget && $autogoto ? '#' : $a_name) . '" class="page-link"' . $ajaxtarget . ' title="上一页">«</a></li>' : '');
             for ($i = $from; $i <= $to; $i++) {
-                $multipage .= $i == $curpage ? '<li class="page-item active"><a class="page-link" title="第' . $i . '页">' . $i . '</strong></a>' :
+                $multipage .= $i == $curpage ? '<li class="page-item active d-block"><a class="page-link" title="第' . $i . '页">' . $i . '</strong></a>' :
                     '<li class="page-item"><a href="' . (self::mpurl($mpurl, $pagevar, $i)) . ($ajaxtarget && $autogoto ? '#' : $a_name) . '"' . $ajaxtarget . ' class="page-link" title="第' . $i . '页">' . $i . '</a></li>';
             }
 
@@ -97,7 +97,7 @@ class helper_page {
 "' . $ajaxtarget . ' title="下一页">»</a></li>' : '') .
                 ($showkbd && !$simple && $pages > $page && !$ajaxtarget && !$wml ? '<li><kbd><input type="text" name="custompage" size="3" onkeydown="if(event.keyCode==13) {window.location=\'' . $jsurl . '}" /></kbd></li>' : '');
 
-            $multipage = $multipage ? '<ul class="pagination ' . ($classname ?: '') . '">' . $multipage . ($shownum && !$simple ? '<li class="disable"><a class="page-link" title="共有' . $num . '条记录">' . $num . '</a></li>' : '') . '</ul>' : '';
+            $multipage = $multipage ? '<ul class="pagination ' . ($classname ?: '') . '">' . $multipage . ($shownum && !$simple ? '<li class="page-item"><a class="page-link" href="javascript:;" title="共有' . $num . '条记录">' . $num . '</a></li>' : '') . '</ul>' : '';
         }
         $maxpage = $realpages;
         return $multipage;
