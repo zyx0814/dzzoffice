@@ -74,7 +74,7 @@ if ($do == 'filelist') {
         }
     }
 
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 4;//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 3;//排列方式
     if ($data === null) {
         $data = [];
     }

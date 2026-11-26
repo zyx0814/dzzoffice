@@ -291,7 +291,7 @@ if ($do == 'filelist') {
             if ($folder = C::t('folder')->fetch_by_fid($fid)) $folderdata[$fid] = $folder;
         }
     }
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : ($usersettings['iconview'] ? intval($usersettings['iconview']) : 4);//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : ($usersettings['iconview'] ? intval($usersettings['iconview']) : 3);//排列方式
     $total = $total ?: 0;
     if (!$json_data = json_encode($data)) $data = [];
     if (!$json_data = json_encode($folderdata)) $folderdata = [];

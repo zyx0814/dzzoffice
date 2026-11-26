@@ -86,7 +86,7 @@ if ($do == 'filelist') {
     }
 
     $disp = isset($_GET['disp']) ? intval($_GET['disp']) : 0;//文件排序
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 4;//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 3;//排列方式
     $total = $count ?: 0;//总条数
     if (!$json_data = json_encode($data)) $data = [];
     if (!$json_data = json_encode($foldedata)) $folderdata = [];
