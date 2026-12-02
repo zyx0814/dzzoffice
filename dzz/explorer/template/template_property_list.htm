@@ -104,25 +104,8 @@ jQuery(document).ready(function(){
     <div class="col-sm-9 text-break"><a href="$fileinfo[url]" target="_blank">$fileinfo[url]</a></div>
 </div>
 <!--{/if}-->
-<!--{if $fileinfo[downs]}-->
-<div class="row mb-1">
-    <label class="col-sm-3 text-muted">{lang download_times}</label>
-    <div class="col-sm-9">$fileinfo[downs]</div>
-</div>
-<!--{/if}-->
-<!--{if $fileinfo[views]}-->
-<div class="row mb-1">
-    <label class="col-sm-3 text-muted">{lang view_count}</label>
-    <div class="col-sm-9">$fileinfo[views]</div>
-</div>
-<!--{/if}-->
-<!--{if $fileinfo[edits]}-->
-<div class="row mb-1">
-    <label class="col-sm-3 text-muted">{lang edit_times}</label>
-    <div class="col-sm-9">$fileinfo[edits]</div>
-</div>
-<!--{/if}-->
-<!--{if $fileinfo['rid'] && !$bz && !$fileinfo['ismulti']}-->
+<!--{if !$bz && !$fileinfo['ismulti']}-->
+<!--{if $fileinfo['rid']}-->
 <!--{if $fileinfo['editperm']}-->
 <div class="row mb-1">
     <label class="col-sm-3 text-muted">{lang file_desc}</label>
@@ -142,7 +125,24 @@ jQuery(document).ready(function(){
     <div class="col-sm-9 text-break">$fileinfo['desc']</div>
 </div>
 <!--{/if}-->
+<!--{/if}-->
+<!--动态统计-->
+<div class="file-stat-row">
+    <div class="stat-cell">
+        <span class="stat-name text-muted"><i class="mdi mdi-eye"></i>{lang view_count}</span>
+        <b class="stat-num text-primary">$fileinfo['views']</b>
+    </div>
+    <div class="stat-cell">
+        <span class="stat-name text-muted"><i class="mdi mdi-pencil"></i>{lang edit_times}</span>
+        <b class="stat-num text-primary">$fileinfo['edits']</b>
+    </div>
+    <div class="stat-cell">
+        <span class="stat-name text-muted"><i class="mdi mdi-download"></i>{lang download_times}</span>
+        <b class="stat-num text-primary">$fileinfo['downs']</b>
+    </div>
+</div>
 <!--文件详情结束-->
+<!--{if $fileinfo['rid']}-->
 <!--标签开始-->
 <div class="border-top p-1">
     <div class="right-card-header">
@@ -164,4 +164,5 @@ jQuery(document).ready(function(){
     </div>
 </div>
 <!--标签结束-->
+<!--{/if}-->
 <!--{/if}-->

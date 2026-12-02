@@ -41,6 +41,9 @@ class table_resources_statis extends dzz_table {
         }
         $editsql = substr($editsql, 0, -1);
         $params[] = $fid;
+        if(DB::query("update %t set $editsql where fid = %d",$params)){
+            return true;
+        }
         return true;
     }
 
@@ -92,7 +95,7 @@ class table_resources_statis extends dzz_table {
             }
         }
         $editsql = substr($editsql, 0, -1);
-        $wheresql = ' where  rid in (%n)';
+        $wheresql = ' where rid in (%n)';
         $params[] = $rids;
         if (DB::query("update %t set $editsql $wheresql", $params)) {
             return true;

@@ -872,10 +872,10 @@ class table_resources extends dzz_table {
                 $filestatis = C::t('resources_statis')->fetch_by_rid($rids[0]);
                 $fileinfo['opendateline'] = ($filestatis['opendateline']) ? dgmdate($filestatis['opendateline'], 'Y-m-d H:i:s') : dgmdate($fileinfo['dateline'], 'Y-m-d H:i:s');
                 $fileinfo['editdateline'] = ($filestatis['editdateline']) ? dgmdate($filestatis['editdateline'], 'Y-m-d H:i:s') : dgmdate($fileinfo['dateline'], 'Y-m-d H:i:s');
-                if ($_G['adminid']) {
-                    $fileinfo['downs'] = $filestatis['downs'];
-                    $fileinfo['views'] = $filestatis['views'];
-                    $fileinfo['edits'] = $filestatis['edits'];
+                if ($fileinfo['editperm']) {
+                    $fileinfo['downs'] = $filestatis['downs'] ?: 0;
+                    $fileinfo['views'] = $filestatis['views'] ?: 0;
+                    $fileinfo['edits'] = $filestatis['edits'] ?: 0;
                 }
                 if($filestatis['edituid']) {
                     $fileinfo['edituid'] = $filestatis['edituid'];
@@ -998,6 +998,9 @@ class table_resources extends dzz_table {
         $fileinfo['editperm'] = 0;
         if (perm_check::checkperm('edit', $fileinfo)) {
             $fileinfo['editperm'] = 1;
+            $fileinfo['downs'] = $statis['downs'] ?: 0;
+            $fileinfo['views'] = $statis['views'] ?: 0;
+            $fileinfo['edits'] = $statis['edits'] ?: 0;
         }
         if($fileinfo['uid'] == $_G['uid']) {
             $fileinfo['username'] = lang('my_self');

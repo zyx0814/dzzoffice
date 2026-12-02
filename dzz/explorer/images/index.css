@@ -355,3 +355,9 @@ body[data-theme='dark'] .positionMenu .jstree-default .jstree-wholerow-hovered{b
 .file-item-operation{position:absolute;right:10px;bottom:12px;z-index:1}
 .file-item-operation .more-btn{background:none;border:none;font-size:18px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:4px}
 .file-item-operation .more-btn:hover{background:#f0f1f3;color:#333}
+.file-stat-row{display:-webkit-box;display:-ms-flexbox;display:flex;-ms-flex-wrap:wrap;flex-wrap:wrap;padding:2px 0;margin-bottom:2px}
+.file-stat-row .stat-cell{-webkit-box-flex:1;-ms-flex:1 1 0;flex:1 1 0;min-width:60px;display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-orient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;padding:6px 4px;border-radius:6px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.file-stat-row .stat-cell:hover{background:#f5f8ff}
+.file-stat-row .stat-cell i{font-size:14px;margin-right:4px}
+.file-stat-row .stat-cell .stat-name{font-size:12px;margin-bottom:2px}
+.file-stat-row .stat-cell .stat-num{font-size:15px;font-weight:600;line-height:1.2}
