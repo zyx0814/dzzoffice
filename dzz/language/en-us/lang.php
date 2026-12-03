@@ -308,6 +308,7 @@ $lang = [
     'iconview_2' => 'Medium Icons',
     'iconview_3' => 'Extra-large icon',
     'iconview_4' => 'Detailed List',
+    'iconview_5' => 'Tile icon',
     'upload' => 'Upload',
     'uploadfile' => 'Upload File',
     'uploadfolder' => 'Upload Folder',

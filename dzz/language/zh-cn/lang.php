@@ -308,6 +308,7 @@ $lang = [
     'iconview_2' => '中等图标',
     'iconview_3' => '超大图标',
     'iconview_4' => '详细列表',
+    'iconview_5' => '磁贴图标',
     'upload' => '上传',
     'uploadfile' => '上传文件',
     'uploadfolder' => '上传文件夹',

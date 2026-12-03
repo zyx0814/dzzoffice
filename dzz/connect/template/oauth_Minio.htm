@@ -1,0 +1,122 @@
+<!--{template lyear:header_simple}-->
+<style>
+	body {
+		overflow: auto;
+	}
+</style>
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-body">
+            <ul class="nav nav-pills">
+            <li class="nav-item"><a class="nav-link" href="{MOD_URL}"> {lang my_clouds}</a></li>
+            <li class="nav-item"> <a class="nav-link" href="{MOD_URL}&op=addcloud">{lang add_clouds}</a> </li>
+            <li class="nav-item"> <a class="nav-link active" href="{MOD_URL}&op=oauth&bz=Minio">{lang oauth_Minio_add}</a> </li>
+            </ul>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <form name="aliform" class="form-horizontal" action="{MOD_URL}&op=oauth" method="post" onsubmit="return validate(this)">
+                <input type="hidden" name="alisubmit" value="true" />
+                <input type="hidden" name="bz" id="bz" value="Minio" />
+                <input type="hidden" name="formhash" value="{FORMHASH}" />
+                <div class="row mb-3">
+                    <label class="col-sm-2" for="access_id">Access ID</label>
+                    <div class="col-sm-10">
+                        <input type="text" id="access_id" class="form-control" name="access_id" value="$ali['access_id']" onblur="if(this.value==''){jQuery(this).addClass('is-invalid');}else{jQuery(this).removeClass('is-invalid');getBucket();}">
+                        <span class="form-text">{lang oauth_Minio_storage} Access ID</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2" for="access_key">Access Key</label>
+                    <div class="col-sm-10">
+                        <input type="password" class="form-control" id="access_key" name="access_key" value="$ali['access_id']" onblur="if(this.value==''){jQuery(this).addClass('is-invalid');}else{jQuery(this).removeClass('is-invalid');getBucket();}">
+                        <span class="form-text">{lang oauth_Minio_storage} Access Key</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2" for="region">{lang oauth_Minio_region}</label>
+                    <div class="col-sm-10">
+                        <input type="text" class="form-control" id="region" name="region" value="$ali['region']" onblur="if(this.value==''){jQuery(this).addClass('is-invalid');}else{jQuery(this).removeClass('is-invalid');getBucket();}">
+                        <span class="form-text">{lang oauth_Minio_region_tip}</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2" for="bucket">{lang oauth_Minio_bucket}</label>
+                    <div class="col-sm-10">
+                        <input type="text" class="form-control" id="bucket" name="region" value="$ali['bucket']" onFocus="getBucket();" onblur="if(this.value==''){jQuery(this).addClass('is-invalid');}else{jQuery(this).removeClass('is-invalid');getBucket();}">
+                        <span class="form-text">{lang oauth_Minio_bucket_tip}</span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-2" for="host">{lang oauth_Minio_endpoint}</label>
+                    <div class="col-sm-10">
+                        <input type="text" class="form-control" id="host" name="host" value="$ali['host']" onFocus="getBucket();" onblur="if(this.value==''){jQuery(this).addClass('is-invalid');}else{jQuery(this).removeClass('is-invalid');getBucket();}">
+                        <span class="form-text">{lang oauth_Minio_endpoint_tip}</span>
+                    </div>
+                </div>
+                <dl class="mb-3 d-grid">
+                    <input type="submit" class="btn btn-primary btn-round bodyloading" value="{lang add}">
+                </dl>
+            </form>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    function setBucketHost() {
+        jQuery('#hostname').val('');
+        jQuery("#bucket").removeClass('is-invalid');
+    }
+
+    function selectHostName(obj) {
+        jQuery('#hostname').val(jQuery(obj).attr('hostname'));
+        jQuery("#hostname").removeClass('is-invalid');
+        jQuery('#hostname_dropmenu').html(jQuery(obj).html() + '');
+    }
+
+    function getBucket() {
+        var id = jQuery("#access_id").val();
+        var key = jQuery("#access_key").val();
+        var region = jQuery("#region").val();
+        var bz = jQuery("#bz").val();
+        if(id == '' || key == '' || region == '') {
+            return;
+        }
+        jQuery.getJSON('{MOD_URL}&op=oauth&do=getBucket', { id: id, key: key,region:region,bz:bz }, function(json) {
+            if(json.error){
+                showmessage(json.error,'error','3000',1);
+            }else{
+                if(json.length > 0) {
+                    var html = '';
+                    for(var i in json) {
+                        html += '<option value="' + json[i] + '" >' + json[i] + '</option>';
+                    }
+                    jQuery('#bucket').html(html);
+                }
+            }
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+			showmessage('{lang do_failed}' + textStatus, 'danger', 3000, 1);
+		});
+    }
+
+    function validate(form) {
+        if(jQuery("#access_id").val() == '') {
+            jQuery("#access_id").addClass('is-invalid');
+            return false;
+        } else if(jQuery("#access_key").val() == '') {
+            jQuery("#access_key").addClass('is-invalid');
+            return false;
+        } else if(jQuery("#bucket").val() == '') {
+            jQuery("#bucket").addClass('is-invalid');
+            return false;
+        } else if(jQuery("#hostname").val() == '') {
+            jQuery("#hostname").addClass('is-invalid');
+            return false;
+        }else if(jQuery("#region").val() == '') {
+            jQuery("#region").addClass('is-invalid');
+            return false;
+        }
+        return true;
+    }
+</script>
+<!--{template lyear:footer}--> 

@@ -1,3 +1,16 @@
+<!--{if $_G['cookie']['dzz_left_sidebar_width'] > 0}-->
+<style type="text/css">
+ .bs-left-container{
+  width:{$_G['cookie']['dzz_left_sidebar_width']}px;
+ }
+ .left-drager{
+  left:{$_G['cookie']['dzz_left_sidebar_width']}px;
+ }
+ .bs-top-container,.bs-main-container{
+  padding-left:{$_G['cookie']['dzz_left_sidebar_width']}px;
+ }
+</style>
+<!--{/if}-->
 </head>
 <body id="nv_{$_G['basescript']}" class="$bodyClass" style="$bodystyle" data-theme="$_G['cookie']['the_site_theme']" data-sidebarbg="$_G['cookie']['the_sidebar_bg']" data-headerbg="$_G['cookie']['the_header_bg']" data-logobg="$_G['cookie']['the_logo_bg']">
 <div id="append_parent" style="z-index:99999;"></div>

@@ -1,0 +1,27 @@
+<div class="user-select-none scroll-y height-100 pb-40">
+  <div class="js-file-item-tpl album-view-container">
+    <div class="album-item dtheme Icoblock" id="Icoblock_album_{rid}" rid="{rid}" flag="{flag}">
+      <div class="album-img-wrap">
+		<a href="javascript:;" class="icoblank_lefttop mdi fs-5 no-meta-tip"></a>
+        <img class="album-thumb"
+             src="{img}"
+             alt="{name}"
+             loading="lazy"
+             data-original="index.php?mod=io&op=thumbnail&original=1&path={dpath}"
+             data-download="index.php?mod=io&op=download&path={dpath}"
+             onerror="jQuery(this).attr('src','{error}')">
+        <div class="album-info-mask">
+          <div class="album-name" title="{name}">
+            <span class="ellipsis-txt">{name}</span>
+          </div>
+          <div class="album-status">
+            {sharestatus}{collectstatus}
+          </div>
+          <div class="album-operation">
+            <button class="album-more-btn no-meta-tip showrightico" type="button" title="{lang more}">⋯</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

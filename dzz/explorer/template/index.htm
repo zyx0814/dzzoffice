@@ -101,6 +101,11 @@
             </div>
             <div class="top-right">
                 <ul class="sizeMenu pull-right">
+                    <!-- <li class="">
+                        <a class="slide-block dcolor " href="javascript:;">
+                            <i class="mdi mdi-image-search" data-toggle="tooltip" data-placement="bottom" title="图标大小"></i>
+                        </a>
+                    </li> -->
                     <li class="listchange dropdown">
                         <a class="dropdown-toggle dcolor view-toggle" href="javascript:;" role="button" data-toggle="dropdown" aria-expanded="false">
                             <i class="mdi mdi-view-list view-toggle-icon" data-toggle="tooltip" data-placement="bottom" title="视图切换"></i>
@@ -122,6 +127,12 @@
                                 <a class="dropdown-item icons-thumbnail" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="4">
                                     <i class="mdi mdi-view-list"></i>
                                     <span class="file-text">{lang iconview_4}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item icons-thumbnail" href="javascript:;" onclick="_filemanage.Arrange(this,'')" iconview="5">
+                                    <i class="mdi mdi-file-image"></i>
+                                    <span class="file-text">{lang iconview_5}</span>
                                 </a>
                             </li>
                         </ul>
@@ -162,6 +173,9 @@
 <div id="template_superlargeicon" style="display:none">
 <!--{template template_file_superlargeicon}-->
 </div>
+<div id="template_album" style="display:none">
+<!--{template template_file_album}-->
+</div>
 <div id="template_toolButton" style="display:none">
 <!--{template template_file_toolButton}-->
 </div>
@@ -190,6 +204,27 @@
     var attachextensions = '';
     var maxfileSize = null;
 	jQuery(document).ready(function(e) {
+        // layui.dropdown.render({
+        //     elem: '.slide-block',
+        //     content: ['<div id="slider-demo"></div>'],
+        //     style: 'padding:10px;width:20px;min-width:40px;',
+        //     align: 'center',
+        //     ready: function(elem) {
+        //     layui.slider.render({
+        //         elem: '#slider-demo',
+        //         type: 'vertical',
+        //         tips: true,
+        //         value: 25, //初始值
+        //         min: 20, // 最小值
+        //         max: 100, // 最大值
+        //         tipsAlways: true,
+        //         change: function(value){
+        //             console.log(value) // 滑块当前值
+        //             // do something
+        //         }
+        //     });
+        //     }
+        // });
         layui.dropdown.render({
             elem: document,
             trigger: 'manual',

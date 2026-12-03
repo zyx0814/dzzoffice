@@ -111,14 +111,16 @@ _filemanage.getData = function (url, callback) {
 			});
 			//修改初始化时的排列方式指示
 			var toggleIcon = jQuery('.view-toggle-icon');
-			toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list');
+			toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list mdi-file-image');
 			if (obj.view == 2) {
 				toggleIcon.addClass('mdi-view-module');
 			} else if (obj.view == 3) {
 				toggleIcon.addClass('mdi-view-grid');
-			} else if (obj.view == 4) {
+			} else if (obj.view == 5) {
+				toggleIcon.addClass('mdi-file-image');
+			} else {
 				toggleIcon.addClass('mdi-view-list');
-			}
+			} 
 			jQuery('.dropdown-menu .icons-thumbnail').removeClass('active');
 			jQuery('.dropdown-menu .icons-thumbnail[iconview="'+obj.view+'"]').addClass('active');
 			jQuery('.dropdown-menu .icons-thumbnail').attr('folderid', obj.id);
@@ -155,14 +157,16 @@ _filemanage.Arrange = function (obj, id, view) {
     jQuery(obj).addClass('active');
 	// 切换顶部下拉触发器图标
     var toggleIcon = jQuery('.view-toggle-icon');
-    toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list');
+    toggleIcon.removeClass('mdi-view-module mdi-view-grid mdi-view-list mdi-file-image');
     if (view == 2) {
         toggleIcon.addClass('mdi-view-module');
     } else if (view == 3) {
         toggleIcon.addClass('mdi-view-grid');
-    } else if (view == 4) {
+    } else if (view == 5) {
+        toggleIcon.addClass('mdi-file-image');
+    } else {
         toggleIcon.addClass('mdi-view-list');
-    }
+    } 
 	if (filemanage.subfix === 'f') {
 		var fid = _filemanage.fid;
 		if (fid > 0 && _explorer.Permission_Container('admin', fid)) {
@@ -544,10 +548,9 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
         if (hoverTimer) clearTimeout(hoverTimer);
         if (layerIndex !== -1) layer.close(layerIndex);
     });
-
-	if (this.view < 4) {
+	if (this.view == 1 || this.view == 2 || this.view == 3 || this.view == 5) {
+		//图标视图
 		el.find('.icoblank_lefttop').on('click', function () {
-			e.stopPropagation();
 			var flag = true;
 			var ell = jQuery(this).closest('.Icoblock');
 			var rid = el.attr('rid');
@@ -580,9 +583,8 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
         } else {
             jQuery('#' + containerid).find('.emptyPage').remove();
         }
-
-	} else { //详细列表时
-		//点击图片和名称直接打开
+	} else if (this.view == 4) {
+		//详情列表
 		el.on('click', function (e) {
 			e.stopPropagation();
 			e = e ? e : window.event;
@@ -611,6 +613,7 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 			return false;
 		});
 	}
+
 	el.on('dblclick', function (e) {
 		if(!_filemanage.fid && (_filemanage.winid == 'recycle-list')) return true;
 		var tag = e.srcElement ? e.srcElement : e.target;
@@ -1412,6 +1415,9 @@ _filemanage.get_template = function (sid, whole, disp, asc) {
 			case 3:
 				str = jQuery('#template_superlargeicon').html();
 				break;
+			case 5:
+				str = jQuery('#template_album').html();
+				break;
 			default:
 				str = jQuery('#template_detaillist').html();
 				break;
@@ -1434,6 +1440,9 @@ _filemanage.get_template = function (sid, whole, disp, asc) {
 				break;
 			case 3:
 				str = jQuery('#template_superlargeicon .js-file-item-tpl').html();
+				break;
+			case 5:
+				str = jQuery('#template_album .js-file-item-tpl').html();
 				break;
 			default:
 				str = jQuery('#template_detaillist .js-file-item-tpl').html();

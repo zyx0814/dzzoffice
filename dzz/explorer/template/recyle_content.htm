@@ -1,7 +1,7 @@
 <div class="middlecenter" style="z-index: 100;">
 	<!--选择项开始-->
     <div class="middletopMenu clearfix">
-		<div class="text-muted text-break p-2">提示：<!--{if $_G['setting']['explorer_finallydelete'] == false}-->回收站文件不会自动删除，需要手动清理。
+		<div class="text-muted text-break p-2">提示：<!--{if $_G['setting']['explorer_finallydelete'] == false}-->管理员取消了回收站文件自动删除功能，需要手动清理。
 			<!--{elseif $_G['setting']['explorer_finallydelete'] == 0}-->提示：删除文件将直接彻底删除，不会进入回收站，请谨慎操作！
 			<!--{else}-->文件在回收站存放{$_G['setting']['explorer_finallydelete']}天后将被自动删除，如没有删除，可能是计划任务没有运行，请联系管理员
 			<!--{/if}-->
