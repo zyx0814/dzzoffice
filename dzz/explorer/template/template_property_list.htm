@@ -10,7 +10,165 @@
 <!--{/if}-->
 <!--根文件进度条结束-->
 <!--文件详情开始-->
-<!--{if $fileinfo['ftype']}-->
+<!--{if !$bz && $fileinfo['rid'] && !$fileinfo['ismulti']}-->
+<div class="dzz-cover-wrap" id="dzz-cover">
+    <div class="dzz-cover-box" id="dzz-cover-box">
+        <img class="dzz-cover-img" id="dzz-cover-img" src="$fileinfo['img']" alt="封面" data-dpath="{$fileinfo['dpath']}">
+        <div class="dzz-cover-tip" id="dzz-cover-tip"></div>
+        <div class="dzz-cover-progress" id="dzz-cover-progress"><i></i></div>
+        <!--{if $fileinfo['editperm']>1}-->
+        <div class="dzz-cover-mask">
+            <button type="button" class="dzz-cover-btn" id="dzz-cover-upload">更换封面</button>
+            <!--{if $fileinfo['icon']}-->
+            <button type="button" class="dzz-cover-btn" id="dzz-cover-reset">恢复默认</button>
+            <!--{/if}-->
+        </div>
+        <!--{/if}-->
+    </div>
+    <input type="file" id="dzz-cover-file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+</div>
+<!--{if $fileinfo['editperm']>1}-->
+<script type="text/javascript">
+    jQuery(function () {
+        var MAXSIZE = 2000000; // 2MB
+
+        var coverWrap = jQuery('#dzz-cover'),
+            coverInput = jQuery('#dzz-cover-file'),
+            coverBox = jQuery('#dzz-cover-box'),
+            coverImg = jQuery('#dzz-cover-img'),
+            elTip = jQuery('#dzz-cover-tip'),
+            progBar = jQuery('#dzz-cover-progress').children('i'),
+            lastSrc = coverImg.attr('src') || '',
+            tipTimer = null;
+
+        if (!coverWrap.length || !coverInput.length) { return; }
+
+        function showTip(msg, isErr) {
+            if (tipTimer) { clearTimeout(tipTimer); }
+            if (!msg) {
+                elTip.removeClass('is-show text-primary text-danger').text('');
+                return;
+            }
+            elTip.text(msg)
+                .removeClass('text-primary text-danger')
+                .addClass(isErr ? 'text-danger' : 'text-primary')
+                .addClass('is-show');
+            tipTimer = setTimeout(function () {
+                elTip.removeClass('is-show text-primary text-danger').text('');
+            }, 3000);
+        }
+
+        function setBusy(b) {
+            coverWrap.toggleClass('is-busy', b);
+            if (!b) { progBar.css('width', '0%'); }
+        }
+
+        coverInput.fileupload({
+            url: '{MOD_URL}&op=ajax&do=uploadthumb',
+            dataType: 'json',
+            autoUpload: true,
+            maxChunkSize: 2000000,
+            maxFileSize: MAXSIZE,
+            acceptFileTypes: /\.(jpe?g|png|gif|webp)$/i,
+            sequentialUploads: true,
+            add: function (e, data) {
+                var f = data.files && data.files[0];
+                if (!f) { return; }
+
+                if (!/^image\//.test(f.type || '') && !/\.(jpe?g|png|gif|webp)$/i.test(f.name || '')) {
+                    showTip('只能上传 JPG / PNG / GIF / WEBP 图片', true);
+                    return;
+                }
+                if (f.size > MAXSIZE) {
+                    showTip('图片不能超过 2MB', true);
+                    return;
+                }
+
+                lastSrc = coverImg.attr('src') || '';
+                data.process().done(function () {
+                    data.submit();
+                });
+            },
+            progress: function (e, data) {
+                var p = data.total ? Math.round(data.loaded / data.total * 100) : 0;
+                setBusy(true);
+                progBar.css('width', Math.max(p, 5) + '%');
+                showTip('正在上传 ' + p + '%');
+            },
+            done: function (e, data) {
+                setBusy(false);
+                jQuery.each(data.result.files, function(index, file) {
+                    if(file.error) {
+                        showTip(file.error, true);
+                        return;
+                    } else if(file.data.aid) {
+                        jQuery.post('{MOD_URL}&op=ajax&do=uploadfilethumb',{
+                            'path': coverImg.data('dpath'),
+                            'aid': file.data.aid,
+                        }, function(json){
+                            if(json.error) {
+                                showTip(json.error, true);
+                            } else if (json.success) {
+                                jQuery('#dzz-cover-file').val('');
+                                var filemanage = _filemanage.cons[_filemanage.winid];
+                                _explorer.sourcedata.icos[json.rid].img = file.data.img;
+                                filemanage.data[json.rid].img = file.data.img;
+                                filemanage.CreateIcos(_explorer.sourcedata.icos[json.rid], true);
+                                _filemanage.prototype._selectInfo(true);
+                                coverImg.attr('src', file.data.img);
+                                showTip('封面已更新');
+                            } else {
+                                showTip('{lang js_network_error}', true);
+                            }
+                        },'json')
+                        .fail(function(){
+                            showTip('{lang js_network_error}', true);
+                        });
+                    } else {
+                        showTip('{lang js_network_error}', true);
+                    }
+                });
+            },
+            fail: function (e, data) {
+                coverImg.attr('src', lastSrc);
+                setBusy(false);
+                showTip('{lang js_network_error}', true);
+            }
+        });
+
+        coverBox.on('click', function (e) {
+            if (jQuery(e.target).closest('#dzz-cover-reset').length) { return; }
+            jQuery('#dzz-cover-file').val('').trigger('click');
+        });
+        jQuery('#dzz-cover-upload').on('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            jQuery('#dzz-cover-file').val('').trigger('click');
+        });
+
+        jQuery('#dzz-cover-reset').on('click', function (e) {
+            e.preventDefault();
+            showTip('正在恢复…');
+            jQuery.post('{MOD_URL}&op=ajax&do=uploadfilethumb', {'path': coverImg.data('dpath')}, function (json) {
+                if (json && json.error) {
+                    showTip(json.error || '操作失败', true); return; 
+                } else if (json.success) {
+                    showTip('已恢复默认');
+                    var filemanage = _filemanage.cons[_filemanage.winid];
+                    var img = '{DZZSCRIPT}?mod=io&op=thumbnail&&path={$fileinfo['dpath']}';
+                    _explorer.sourcedata.icos[json.rid].img = img;
+                    filemanage.data[json.rid].img = img;
+                    filemanage.CreateIcos(_explorer.sourcedata.icos[json.rid], true);
+                    _filemanage.prototype._selectInfo(true);
+                } else {
+                    showTip('{lang js_network_error}', true);
+                }
+            }, 'json');
+        });
+    });
+</script>
+<!--{/if}-->
+<!--{/if}-->
+<!--{if $fileinfo['name']}-->
 <div class="row mb-1"> 
     <label class="col-sm-3 text-muted">{lang name}</label>
     <div class="col-sm-9 text-break">$fileinfo['name']</div>

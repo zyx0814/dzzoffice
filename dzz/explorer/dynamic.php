@@ -241,6 +241,7 @@ $operation_type = [
     ['addcomment', lang('addcomment')],
     ['adduser', lang('adduser')],
     ['setperm', lang('setperm')],
-    ['update_perm', lang('update_perm')]
+    ['update_perm', lang('update_perm')],
+    ['cover', lang('cover')]
 ];
 require template('dynamic_content');

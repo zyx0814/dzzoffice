@@ -415,6 +415,11 @@ class table_resources extends dzz_table {
         $data['sperm'] = perm_check::getridPerm(['rid' => $data['rid'], 'uid' => $data['uid'], 'sperm' => $data['sperm'], 'perm' => $data['perm'], 'pfid' => $data['pfid'], 'gid' => $data['gid']]);
         if (!$data['perm']) $data['perm'] = $data['sperm'];
         Hook::listen('filter_resource_rid', $data);//数据过滤挂载点
+        $icon = C::t('resources_meta')->fetch_by_key($data['rid'], 'icon', true);
+        if ($icon) {//自定义封面优先级高于挂载点
+            $data['img'] = $icon;
+            $data['iconaid'] = $icon;
+        }
         $this->store_cache($cachekey, $data);
         if ($isfilter) {
             unset($data['attachment']);
@@ -842,6 +847,13 @@ class table_resources extends dzz_table {
             if (perm_check::checkperm('edit', $fileinfo)) {
                 $fileinfo['editperm'] = 1;
             }
+            if ($_G['adminid'] == 1) {
+                $fileinfo['editperm'] = 4;
+            } elseif ($fileinfo['uid'] == $_G['uid'] && $fileinfo['editperm'] == 1) {
+                $fileinfo['editperm'] = 2;
+            } elseif ($fileinfo['gid'] && perm_check::checkgroupPerm($fileinfo['gid'], 'admin')) {
+                $fileinfo['editperm'] = 3;
+            }
 
             //文件图标信息
             $fileinfo['dpath'] = dzzencode($fileinfo['rid']);
@@ -903,6 +915,11 @@ class table_resources extends dzz_table {
                 $fileinfo['realpath'] = preg_replace('/dzz:(.+?):/', '', $pathrecord);
             }
             Hook::listen('filter_resource_rid', $fileinfo);//数据过滤挂载点
+            $icon = C::t('resources_meta')->fetch_by_key($fileinfo['rid'], 'icon', true);
+            if ($icon) {//自定义封面优先级高于挂载点
+                $fileinfo['img'] = $icon;
+                $fileinfo['icon'] = $icon;
+            }
         }
         return $fileinfo;
     }

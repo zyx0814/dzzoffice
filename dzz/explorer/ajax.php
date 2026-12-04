@@ -9,6 +9,7 @@ if (!defined('IN_DZZ')) {
     exit('Access Denied');
 }
 $uid = $_G['uid'];
+if (!$uid) showmessage('no_privilege', dreferer());
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 if ($do == 'upload') {//上传图片文件
     include libfile('class/uploadhandler');
@@ -18,7 +19,17 @@ if ($do == 'upload') {//上传图片文件
         'thumbnail' => ['max-width' => 40, 'max-height' => 40]];
     $upload_handler = new uploadhandler($options);
     exit();
-} elseif ($do == 'uploads') {//上传新文件(指新建)
+} if ($do == 'uploadthumb') {//上传文件缩略图
+    include libfile('class/uploadhandler');
+    $options = [
+        'accept_file_types' => '/\.(gif|jpe?g|png|webp)$/i',
+        'max_file_size' => 1024 * 1024 * 2,
+        'upload_dir' => $_G['setting']['attachdir'] . 'cache/',
+        'upload_url' => $_G['setting']['attachurl'] . 'cache/'
+    ];
+    $upload_handler = new uploadhandler($options);
+    exit();
+}elseif ($do == 'uploads') {//上传新文件(指新建)
     $container = trim($_GET['container']);
     $space = dzzgetspace($uid);
     $space['self'] = intval($space['self']);
@@ -968,5 +979,39 @@ if ($do == 'upload') {//上传图片文件
         $fileinfo = C::t('resources')->get_containsdata_by_fid($fid);
     }
     exit(json_encode($fileinfo));
+} elseif ($do == 'uploadfilethumb') {
+    $path = isset($_GET['path']) ? trim($_GET['path']) : '';
+    $aid = isset($_GET['aid']) ? intval($_GET['aid']) : 0;
+    if (!$path = dzzdecode($path)) exit(json_encode(['error' => lang('parameter_error')]));
+    $meta = IO::getMeta($path);
+    if (!$meta) exit(json_encode(array('error' => lang('file_not_exist'))));
+    if ($meta['error']) exit(json_encode(array('error' => $meta['error'])));
+    $isadmin = false;
+    if ($meta['uid'] == $_G['uid'] && perm_check::checkperm('edit', $meta)) {
+        $isadmin = true;
+    } elseif ($_G['adminid'] == 1) {
+        $isadmin = true;
+    } elseif ($meta['gid'] &&perm_check::checkgroupPerm($meta['gid'], 'admin')) {
+        $isadmin = true;
+    }
+    if (!$isadmin) exit(json_encode(array('error' => lang('no_privilege'))));
+    $hash = C::t('resources_event')->get_showtpl_hash_by_gpfid($meta['pfid'], $meta['gid']);
+    $position = C::t('resources_path')->fetch_pathby_pfid($meta['pfid']);
+    $position = preg_replace('/dzz:(.+?):/', '', $position);
+    $eventdata = [
+        'title' => $meta['name'],
+        'aid' => $meta['aid'],
+        'filename' => $meta['name'],
+        'position' => $position,
+        'hash' => $hash
+    ];
+    if ($aid > 0) {
+        C::t('resources_meta')->update_by_key($meta['rid'], ['icon' => $aid]);
+        C::t('resources_event')->addevent_by_pfid($meta['pfid'], 'cover_edit', 'cover', $eventdata, $meta['gid'], $meta['rid'], $meta['name']);
+    } else {
+        C::t('resources_meta')->delete_by_key($meta['rid'], 'icon');
+        C::t('resources_event')->addevent_by_pfid($meta['pfid'], 'cover_delete', 'cover', $eventdata, $meta['gid'], $meta['rid'], $meta['name']);
+    }
+    exit(json_encode(['success' => true, 'rid' => $meta['rid']]));
 }
 include template('ajax');

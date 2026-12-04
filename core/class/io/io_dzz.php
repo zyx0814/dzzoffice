@@ -313,9 +313,7 @@ class io_dzz extends io_api {
 
         $fileurls = [];
         Hook::listen('thumbnail', $fileurls, $path);//调用挂载点程序生成缩略图绝对和相对地址；
-        if (!$fileurls) {
-            $fileurls = ['fileurl' => $this->getFileUri($path), 'filedir' => $this->getStream($path)];
-        }
+        if (!$fileurls) $fileurls = [];
         if (!$fileurls['filedir']) {
             $fileurls['filedir'] = $this->getStream($path);
         }

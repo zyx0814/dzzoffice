@@ -404,7 +404,7 @@ class UploadHandler {
                         $file->data = $return;
                     }
                 } else {
-                    $file->error = 'upload failure';
+                    $file->error = '上传失败，请检查上传目录权限';
                 }
             } catch (Exception $e) {
                 $file->error = $e->getMessage();

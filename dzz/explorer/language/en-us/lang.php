@@ -408,4 +408,6 @@ $lang = [
     'perm' => 'Permissions',
     'space_used' => 'Space Used',
     'space_total' => 'Space Total',
+    'cover_edit' => "Edited cover for <a href='javascript:;' onclick=\"location.hash='{hash}';\">{filename}</a>",
+    'cover_delete' => "Restored default cover for <a href='javascript:;' onclick=\"location.hash='{hash}';\">{filename}</a>"
 ];

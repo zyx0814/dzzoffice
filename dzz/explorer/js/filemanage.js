@@ -134,8 +134,8 @@ _filemanage.getData = function (url, callback) {
 	});
 };
 _filemanage.glow = function (el) {
-	var delay = 200;
-	for (var i = 0; i < 4; i++) {
+	var delay = 300;
+	for (var i = 0; i < 6; i++) {
 		window.setTimeout(function () {
 			el.find('.toggleGlow').toggleClass('glow');
 		}, delay * i);
@@ -253,7 +253,7 @@ disp：图标排列顺序：0：原始顺序:按名称；1：按大小；2：按
 asc :升序或降序：0：升序；1：降序
 */
 
-_filemanage.setInfoPanel = function () {
+_filemanage.setInfoPanel = function (force) {
 	_explorer.address_resize();
 	var rids = _filemanage.selectall.icos;
 	if (_explorer.infoRequest){
@@ -319,7 +319,7 @@ _filemanage.setInfoPanel = function () {
 
 			$('.rightMenu').html(data);
 			_filemanage.infoPanelUrl = '';
-		} else if (_filemanage.infoPanelUrl !== fid) {
+		} else if (force || _filemanage.infoPanelUrl !== fid) {
 			var rid = $('#ridinput').val();
 			_explorer.infoRequest = $.post(MOD_URL + '&op=dynamic&do=getfiledynamic&ajaxdata=html', {
 				'fid': rid ? 0 : fid,
@@ -333,7 +333,7 @@ _filemanage.setInfoPanel = function () {
 			});
 		}
 	} else if (rids.length === 1) {
-		if (_filemanage.infoPanelUrl !== rids[0]) {
+		if (force || _filemanage.infoPanelUrl !== rids[0]) {
 			_explorer.infoRequest = $.post(MOD_URL + '&op=dynamic&do=getfiledynamic&ajaxdata=html', {
 				'rid': rids
 			}, function (data) {
@@ -345,7 +345,7 @@ _filemanage.setInfoPanel = function () {
 		}
 	} else {
 		var ridsstr = rids.join(',');
-		if (_filemanage.infoPanelUrl !== ridsstr) {
+		if (force || _filemanage.infoPanelUrl !== ridsstr) {
 			_explorer.infoRequest = $.post(MOD_URL + '&op=dynamic&do=getfiledynamic&ajaxdata=html', {
 				'rid': rids
 			}, function (data) {
@@ -1210,8 +1210,8 @@ _filemanage.prototype.selectInfo = function () {
 		self._selectInfo();
 	}, 20);
 };
-_filemanage.prototype._selectInfo = function () {
-	_filemanage.setInfoPanel(); //文件详细信息
+_filemanage.prototype._selectInfo = function (force) {
+	_filemanage.setInfoPanel(force); //文件详细信息
 
 	//设置全选框信息
 	//设置全选按钮的文字
@@ -1939,85 +1939,115 @@ _filemanage.rename = function (id) {
 		return;
 	}
 	var filemanage = _filemanage.cons[_filemanage.winid];
+	var namePart = ico.name;
+	var dotIndex = ico.name.lastIndexOf('.');
+    if (dotIndex > 0) {
+        namePart = ico.name.substring(0, dotIndex);
+    }
+	var maxLen = 80;
 
-	var el = jQuery('#file_text_' + id);
-	el.closest('td').addClass('renaming');
-	var filename = el.html();
-	var html = '';
-	if (filemanage.view > 3) {
-		html = "<input type='text' class='form-control' name='text' id='input_" + id + "' style=\"width:" + (el.closest('td').width() - 110) + "px;padding:2px; \" value=\"" + filename + "\">";
-	} else {
-		html = "<input type='textarea' class='form-control' name='text' id='input_" + id + "' value=\"" + filename + "\">";
-	}
-	el.html(html);
-	var ele = jQuery('#input_' + id);
-	ele.select();
-	ele.on('keyup', function (e) {
-		e = e ? e : event;
-		if (e.keyCode === 13) {
-			jQuery(document).trigger('mousedown.file_text_' + id);
-		}
-	});
-	jQuery(document).on('mousedown.file_text_' + id, function (e) {
-		//var obj = event.srcElement ? event.srcElement : event.target;
-		e = e ? e : window.event;
-		var obj = e.srcElement ? e.srcElement : e.target;
-		if (jQuery(obj).closest('#file_text_' + id).length < 1) {
-			jQuery(document).off('.file_text_' + id);
-			var text = ele.val() || "";
-            var emptymatch = /^\s*$/;
-            if(emptymatch.test(text)){
-				el.html(filename);
-				el.css('overflow', 'hidden');
-				el.closest('td').removeClass('renaming');
+	var html ='<div style="padding:0 20px;width:320px;">' +
+			'<div style="text-align:center;margin-bottom: 10px;margin-top: 10px;">' +
+				'<img src="' + ico.img + '" style="max-width:120px;max-height:120px;object-fit:contain;border-radius:6px;" />' +
+			'</div>' +
+			'<div>' +
+				'<input id="renameInput" class="layui-input" value="' + namePart + '" maxlength="' +maxLen + '" placeholder="输入新名称">' +
+				'<div id="renameTip"></div>' +
+			'</div>' +
+		'</div>';
+
+	layer.open({
+		type: 1,
+		title: '重命名',
+		content: html,
+		btn: ['确认', '取消'],
+		success: function(layero, index) {
+			var $input = $('#renameInput');
+			var $tip = $('#renameTip');
+			$input.focus();
+			var val = $input.val();
+			$input[0].setSelectionRange(0, val.length);
+
+			// 实时校验函数
+			function checkName() {
+				var val = $.trim($input.val());
+				var reg = /[\/:*?"<>|]/;
+				var msg = "";
+				var color = "";
+				if (!val) {
+                    msg = "名称不能为空";
+                    color = "#ff5722";
+                } else if (val.length > maxLen) {
+                    msg = "最多输入" + maxLen + "个字符";
+                    color = "#ff5722";
+                } else if (reg.test(val)) {
+                    msg = "不能包含 /:*?\"<>| 特殊字符";
+                    color = "#ff5722";
+                } else {
+                    msg = "名称可用";
+                    color = "#00b42a";
+                }
+                $tip.text(msg).css("color", color);
+				return msg === "";
+			}
+
+			// 输入、失焦都触发
+			$input.on('input', checkName);
+			$input.on('blur', checkName);
+			checkName();
+		},
+		btn1: function(index, layero, elem) {
+			var $input = $('#renameInput');
+			var $tip = $('#renameTip');
+			$tip.text("处理中，请稍候...").css("color", "#00b42a");
+			var newName = $.trim($input.val());
+			var reg = /[\/:*?"<>|]/;
+
+			if (!newName) {
+				$tip.text("名称不能为空").css("color", "#ff5722");
 				return false;
-            }
-			text = text.replace("\n", '');
-			if (filename !== text) {
-				_filemanage.Rename(id, text);
-			} else {
-				el.html(filename);
-				el.css('overflow', 'hidden');
-				el.closest('td').removeClass('renaming');
+			} else if (newName.length > maxLen) {
+				$tip.text("最多输入" + maxLen + "个字符").css("color", "#ff5722");
+				return false;
+			} else if (newName === ico.name || newName === namePart) {
+				layer.close(index);
+				return;
+			} else if (reg.test(newName)) {
+				$tip.text("不能包含 /:*?\"<>| 特殊字符").css("color", "#ff5722");
+				return false;
 			}
-		}
-	});
-
-};
-
-_filemanage.Rename = function (rid, text) {
-	var ico = _explorer.sourcedata.icos[rid];
-	var filemanage = _filemanage.cons[_filemanage.winid];
-	layer.msg('正在操作中，请不要关闭浏览器或刷新页面', {offset:'10px',time:0});
-	jQuery.ajax({
-		type: 'post',
-		url: _explorer.appUrl + '&op=dzzcp&do=rename',
-		data: {
-			"text": text,
-			"path": ico.dpath,
-			"t": (new Date().getTime())
-		},
-		dataType: "json",
-		success: function (json) {
-			if(json.bz){
-				json.rid = rid;
-			}
-			if (json.rid) {
-				_explorer.sourcedata.icos[json.rid].name = json.name;
-				filemanage.data[json.rid].name = json.name;
-				filemanage.CreateIcos(_explorer.sourcedata.icos[json.rid], true);
-				_filemanage.prototype._selectInfo();
-				layer.msg('已重命名为：'+json.name, {offset:'10px'});
-			} else {
-				jQuery('#file_text_' + rid).html(ico.name);
-				if (json.error) {
-					layer.msg(json.error, {offset:'10px'});
+			jQuery.ajax({
+				type: 'post',
+				url: _explorer.appUrl + '&op=dzzcp&do=rename',
+				data: {
+					"text": newName,
+					"path": ico.dpath,
+					"t": (new Date().getTime())
+				},
+				dataType: "json",
+				success: function (json) {
+					if(json.bz){
+						json.rid = id;
+					}
+					if (json.rid) {
+						_explorer.sourcedata.icos[json.rid].name = json.name;
+						filemanage.data[json.rid].name = json.name;
+						filemanage.CreateIcos(_explorer.sourcedata.icos[json.rid], true);
+						_filemanage.prototype._selectInfo(true);
+						layer.msg('已重命名为：'+json.name, {offset:'10px'});
+						layer.close(index);
+					} else {
+						if (json.error) {
+							$tip.text(json.error).css("color", "#ff5722");
+						}
+					}
+					return false;
+				},
+				error: function () {
+					$tip.text(__lang.js_network_error).css("color", "#ff5722");
+					return false;
 				}
-			}
-		},
-		error: function () {
-			jQuery('#file_text_' + rid).html(ico.name);
-			layer.msg(__lang.js_network_error, {offset:'10px'});
+			});
 		}
 	});
 };
@@ -2377,7 +2407,6 @@ _filemanage.removeridmore = function(rids){
 	}else{
         _filemanage.removerid(rids[0]);
 	}
-
 }
 _filemanage.removerid = function (rid) {
 	if (!rid) return;

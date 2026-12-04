@@ -419,4 +419,6 @@ $lang = [
     'perm' => '权限',
     'space_used' => '已使用空间',
     'space_total' => '总空间',
+    'cover_edit' => "将AID:{aid}设为了<a href='javascript:;' onclick=\"location.hash='{hash}';\">{position}{filename}</a>的封面",
+    'cover_delete' => '取消了AID:{aid}作为<a href=\'javascript:;\' onclick="location.hash=\'{hash}\';">{position}{filename}</a>的封面，恢复为默认封面'
 ];
