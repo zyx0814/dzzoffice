@@ -918,7 +918,7 @@ class table_resources extends dzz_table {
             $icon = C::t('resources_meta')->fetch_by_key($fileinfo['rid'], 'icon', true);
             if ($icon) {//自定义封面优先级高于挂载点
                 $fileinfo['img'] = $icon;
-                $fileinfo['icon'] = $icon;
+                $fileinfo['iconaid'] = $icon;
             }
         }
         return $fileinfo;

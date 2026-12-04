@@ -390,5 +390,3 @@ body[data-theme='dark'] .positionMenu .jstree-default .jstree-wholerow-hovered{b
 .dzz-cover-progress i{display:block;width:0;height:3px;background:#1765d1;transition:width .15s linear;}
 .dzz-cover-mask{position:absolute;left:0;right:0;bottom:0;height:64px;display:-ms-flexbox;display:flex;-ms-flex-align:end;align-items:flex-end;-ms-flex-pack:center;justify-content:center;padding-bottom:12px;background:linear-gradient(to top,rgba(10,34,68,.58) 0%,rgba(10,34,68,0) 100%);opacity:0;transition:opacity .2s ease;z-index:2;}
 .dzz-cover-box:hover .dzz-cover-mask{opacity:1;}
-.dzz-cover-btn{display:inline-block;padding:0 14px;height:28px;line-height:28px;border:0;border-radius:14px;background:#1765d1;color:#fff;font-size:12px;cursor:pointer;}
-.dzz-cover-btn:hover{background:#0b4ba5;color:#fff;}
