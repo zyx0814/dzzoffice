@@ -158,6 +158,7 @@
                     _explorer.sourcedata.icos[json.rid].img = img;
                     filemanage.data[json.rid].img = img;
                     filemanage.CreateIcos(_explorer.sourcedata.icos[json.rid], true);
+                    coverImg.attr('src', img);
                     _filemanage.prototype._selectInfo(true);
                 } else {
                     showTip('{lang js_network_error}', true);

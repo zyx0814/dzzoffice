@@ -18,9 +18,10 @@ class table_resources_meta extends dzz_table {
         if ($ret = parent::delete($id)) {
             if ($data['key'] == 'icon' && $data['value'] > 0) {
                 C::t('attachment')->delete_by_aid($data['value']);
+                C::t('resources')->clear_cache('resourcesdata_' . $data['rid']);
             }
-            $cachekey = $this->_pre_cache_key.'data_'.$data['rid'];
-            $this->clear_cache($cachekey);
+            $this->clear_cache($this->_pre_cache_key.'data_'.$data['rid']);
+            $this->clear_cache($this->_pre_cache_key.'data_'.$data['rid'].'_'.$data['key']);
         }
         return $ret;
     }
@@ -33,9 +34,10 @@ class table_resources_meta extends dzz_table {
             if ($setarr['key'] == 'icon') {
                 if ($data['value'] && $data['value'] != $setarr['value']) C::t('attachment')->delete_by_aid($data['value']);
                 C::t('attachment')->addcopy_by_aid($setarr['value']);
+                C::t('resources')->clear_cache('resourcesdata_' . $data['rid']);
             }
-            $cachekey = $this->_pre_cache_key.'data_'.$data['rid'];
-            $this->clear_cache($cachekey);
+            $this->clear_cache($this->_pre_cache_key.'data_'.$data['rid']);
+            $this->clear_cache($this->_pre_cache_key.'data_'.$data['rid'].'_'.$data['key']);
         }
         return $ret;
     }
@@ -48,9 +50,10 @@ class table_resources_meta extends dzz_table {
             if ($id = parent::insert($setarr, 1)) {
                 if ($setarr['key'] == 'icon') {
                     C::t('attachment')->addcopy_by_aid($setarr['value']);
+                    C::t('resources')->clear_cache('resourcesdata_' . $setarr['rid']);
                 }
-                $cachekey = $this->_pre_cache_key.'data_'.$setarr['rid'];
-                $this->clear_cache($cachekey);
+                $this->clear_cache($this->_pre_cache_key.'data_'.$setarr['rid']);
+                $this->clear_cache($this->_pre_cache_key.'data_'.$setarr['rid'].'_'.$setarr['key']);
             }
         }
         return $id;
