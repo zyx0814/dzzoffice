@@ -39,6 +39,7 @@ function _filemanage(id, data, param) {
 	_filemanage.winid = this.id;
 	_filemanage.total = this.total;
 	_filemanage.perpage = this.perpage;
+	_filemanage.view = this.view;
 	this.exts = param.exts || '';
 	this.tags = param.tags || '';
 	this.before = param.before || '';
@@ -67,6 +68,15 @@ _filemanage.rid = '';
 _filemanage.showicosTimer = {};
 _filemanage.infoPanelUrl = '';
 _filemanage.getData = function (url, callback) {
+	// 判断url是否已经包含 iconview 参数
+	var hasIconView = /[?&]iconview=/.test(url);
+	if (!hasIconView && _explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.iconview == 1) {
+		url += (url.indexOf('?') === -1 ? '?' : '&') + 'iconview=' + _filemanage.view;
+	}
+	var hasperpage = /[?&]perpage=/.test(url);
+	if (!hasperpage && _filemanage.perpage > 0) {
+		url += (url.indexOf('?') === -1 ? '?' : '&') + 'perpage=' + _filemanage.perpage;
+	}
 	jQuery.getJSON(url, function (json) {
 		if (json.error) {
 			jQuery('.middleconMenu').html('<div class="emptyPage"><img src="static/image/common/no_list.png"><p class="emptyPage-text">'+json.error+'</p></div>');
@@ -182,16 +192,15 @@ _filemanage.Arrange = function (obj, id, view) {
 			catid: id.replace('cat-', ''),
 			iconview: view
 		});
-	} else if (filemanage.subfix === 'search') {
+	} else if (filemanage.subfix === 'search' || filemanage.subfix === 'recycle' || filemanage.subfix === 'collect' || filemanage.subfix === 'recent') {
 		jQuery.post(_filemanage.saveurl + '&do=search', {
 			iconview: view
 		});
-	} else if (filemanage.subfix === 'recycle') {
-		jQuery.post(_filemanage.saveurl + '&do=recycle', {
-			iconview: view
-		});
 	}
-	filemanage.view = view;
+	filemanage.view = view;//实例，便于各场景自行处理
+	if (_explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.iconview == 1) {
+		_filemanage.view = view;//全局缓存
+	}
 	filemanage.showIcos();
 	jQuery('span .menu-icon-iconview').each(function () {
 		if (jQuery(this).attr('view') * 1 === view * 1) {
@@ -410,9 +419,6 @@ _filemanage.prototype.CreateIcos = function (data, flag) {
 	html = html.replace(/\{downs\}/g, data.downs);
 	html = html.replace(/\{expireday\}/g, data.expireday);
 	html = html.replace(/\{sharelink\}/g, data.sharelink);
-	html = html.replace(/dsrc=\"\{qrcode\}\"/g, 'src="{qrcode}"');
-	html = html.replace(/dsrc='\{qrcode\}'/g, "src='{qrcode}'");
-	html = html.replace(/\{qrcode\}/g, data.qrcode);
 	html = html.replace(/\{password\}/g, data.password);
 	html = html.replace(/\{count\}/g, data.count);
 	//分享状态
@@ -1266,7 +1272,7 @@ _filemanage.prototype.pageClick = function (page, perpage) {
 	} else {
 		var marker = this.fid ? _explorer.sourcedata.folder[this.fid].nextMarker : '';
 	}
-	_filemanage.getData(url + '&exts=' + this.exts + '&tags=' + this.tags + '&disp=' + this.disp + '&fids=' + this.fids + '&gid=' + this.gid + '&before=' + this.before + '&after=' + this.after + '&asc=' + this.asc + '&iconview=' + this.view + '&page=' + page + '&perpage=' + perpage + '&marker=' + marker + '&t=' + new Date().getTime(), function () {
+	_filemanage.getData(url + '&exts=' + this.exts + '&tags=' + this.tags + '&disp=' + this.disp + '&fids=' + this.fids + '&gid=' + this.gid + '&before=' + this.before + '&after=' + this.after + '&asc=' + this.asc + '&page=' + page + '&perpage=' + perpage + '&marker=' + marker + '&t=' + new Date().getTime(), function () {
 	});
 };
 

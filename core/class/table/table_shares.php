@@ -55,7 +55,6 @@ class table_shares extends dzz_table {
         $setarr['username'] = getglobal('username');
         if ($insert = parent::insert($setarr, 1)) {
             if($bz) return ['success' => $insert];
-            //$share['qrcode'] = self::getQRcodeBySid($insert);
             $path = C::t('resources_path')->fetch_pathby_pfid($fileinfo['pfid']);
             $path = preg_replace('/dzz:(.+?):/', '', $path) ? preg_replace('/dzz:(.+?):/', '', $path) : '';
             $hash = C::t('resources_event')->get_showtpl_hash_by_gpfid($fileinfo['pfid'], $fileinfo['gid']);
@@ -257,12 +256,6 @@ class table_shares extends dzz_table {
             $val['sharelink'] = C::t('shorturl')->getShortUrl('index.php?mod=shares&sid=' . dzzencode($val['id']));
             $val['fdateline'] = dgmdate($val['dateline'], 'Y-m-d H:i:s');
             $val['password'] = ($val['password']) ? dzzdecode($val['password']) : '';
-            $sid = dzzencode($val['id']);
-            if (is_file($_G['setting']['attachdir'] . './qrcode/' . $sid[0] . '/' . $sid . '.png')) {
-                $val['qrcode'] = $_G['setting']['attachurl'] . './qrcode/' . $sid[0] . '/' . $sid . '.png';
-            } else {
-                $val['qrcode'] = self::getQRcodeBySid($sid);
-            }
             $val['expireday'] = getexpiretext($val['endtime']);
             $rids = explode(',', $val['filepath']);
             if (count($rids) > 1) {
@@ -311,16 +304,6 @@ class table_shares extends dzz_table {
             $shareinfo[$val['rid']] = $val;
         }
         return $shareinfo;
-    }
-
-    public function getQRcodeBySid($sid) {
-        $target = './qrcode/' . $sid[0] . '/' . $sid . '.png';
-        $targetpath = dirname(getglobal('setting/attachdir') . $target);
-        dmkdir($targetpath);
-        if (!@getimagesize(getglobal('setting/attachdir') . $target)) {//生成二维码
-            QRcode::png((getglobal('siteurl') . 'index.php?mod=shares&sid=' . $sid), getglobal('setting/attachdir') . $target, 'M', 4, 2);
-        }
-        return getglobal('setting/attachurl') . $target;
     }
 
     //增加浏览次数

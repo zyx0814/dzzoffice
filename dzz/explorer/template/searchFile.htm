@@ -20,9 +20,8 @@
         $('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang search_result}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
         id = id.replace(/#searchFile/, '&op=searchFile&do=filelist');
         _filemanage.getData(_explorer.appUrl + id);
-        var searchstr = hash.replace(/#searchFile&sid=search/, '').replace(/&perpage\=\w*(&|$)/, '&').replace(/&iconview\=\d/ig, '');
-        searchstr = searchstr.replace(/&searchtype=/, '');
-        var searchval = decodeURIComponent(searchstr);
+        var m = hash.match(/[?&]searchtype=([\s\S]*)$/);
+        var searchval = m ? decodeURIComponent(m[1]) : '';
         searchjson = {
             'after': 0,
             'before': 0,

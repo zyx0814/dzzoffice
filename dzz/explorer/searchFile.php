@@ -12,7 +12,6 @@ $uid = $_G['uid'];
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 if ($do == 'filelist') {
     include libfile('function/use');
-    $usersettings = C::t('user_setting')->fetch_all_user_setting($_G['uid']);
     $explorer_setting = get_resources_some_setting();
     $searchtype = isset($_GET['searchtype']) ? trim($_GET['searchtype']) : '';
     $searchtypearr = explode('&', $searchtype);
@@ -27,7 +26,7 @@ if ($do == 'filelist') {
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);//页码数
     $start = ($page - 1) * $perpage;//开始条数
     $total = 0;//总条数
-    $disp = isset($_GET['disp']) ? intval($_GET['disp']) : intval($usersettings['disp']);
+    $disp = isset($_GET['disp']) ? intval($_GET['disp']) : 4;
     $sid = empty($_GET['sid']) ? 0 : $_GET['sid'];//id
     $data = [];
     $limitsql = "limit $start,$perpage";
@@ -117,8 +116,10 @@ if ($do == 'filelist') {
             $param[] = ['document', 'recycle'];
         } else {
             $typestr = parsefileType($conditions['type']);
-            $wheresql .= " and r.ext IN (%n)";
-            $param[] = $typestr;
+            if (!empty($typestr)) {
+                $wheresql .= " and r.ext IN (%n)";
+                $param[] = $typestr;
+            }
         }
     } else {//排除特殊目录
         $wheresql .= " and  r.flag not in(%n) and r.type != %s";
@@ -291,7 +292,10 @@ if ($do == 'filelist') {
             if ($folder = C::t('folder')->fetch_by_fid($fid)) $folderdata[$fid] = $folder;
         }
     }
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : ($usersettings['iconview'] ? intval($usersettings['iconview']) : 3);//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : intval(C::t('user_setting')->fetch_by_skey('iconview', $_G['uid']));
+    if ($iconview <= 0) {
+        $iconview = 3;
+    }
     $total = $total ?: 0;
     if (!$json_data = json_encode($data)) $data = [];
     if (!$json_data = json_encode($folderdata)) $folderdata = [];

@@ -420,5 +420,12 @@ $lang = [
     'space_used' => '已使用空间',
     'space_total' => '总空间',
     'cover_edit' => "将AID:{aid}设为了<a href='javascript:;' onclick=\"location.hash='{hash}';\">{position}{filename}</a>的封面",
-    'cover_delete' => '取消了AID:{aid}作为<a href=\'javascript:;\' onclick="location.hash=\'{hash}\';">{position}{filename}</a>的封面，恢复为默认封面'
+    'cover_delete' => '取消了AID:{aid}作为<a href=\'javascript:;\' onclick="location.hash=\'{hash}\';">{position}{filename}</a>的封面，恢复为默认封面',
+    'hsearch_recent_search' => '最近搜索',
+    'hsearch_advanced_filter' => '高级筛选',
+    'hsearch_no_recent' => '暂无搜索记录，输入关键词试试',
+    'hsearch_selected_count' => '已选 {n} 项条件',
+    'hsearch_need_condition' => '请输入关键词或选择筛选条件',
+    'hsearch_custom_ext' => '自定义后缀',
+    'hsearch_ext_placeholder' => '多个用逗号隔开，如 zip,rar',
 ];

@@ -3,7 +3,6 @@
 //解析类型条件
 function parsefileType($type) {
     $ext = [];
-    $extstr = '';
     switch ($type) {
         case 'image' :
             $ext = ['jpg', 'png', 'gif', 'jpeg'];
@@ -19,6 +18,12 @@ function parsefileType($type) {
             break;
         case 'ppt':
             $ext = ['ppt', 'pptx'];
+            break;
+        default:
+            //支持直接传后缀，如 type=zip 或 type=zip,rar
+            if (preg_match('/^[a-z0-9]+(\,[a-z0-9]+)*$/i', (string)$type)) {
+                $ext = explode(',', strtolower($type));
+            }
             break;
     }
     return $ext;

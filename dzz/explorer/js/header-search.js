@@ -75,7 +75,7 @@ jQuery(document).ready(function(e) {
 	});
 	//特定的人结束
 	//特定的日期
-    $('#selectStart').datepicker({
+    $('.input-daterange').datepicker({
         autoclose:true,
         todayHighlight:true,
         clearBtn:true,
@@ -399,7 +399,7 @@ jQuery('#selectEnd').change(function () {
     searchConditionChange();
 });
 //标记
-jQuery(document).on('change', '.header-seaech-checkbox .checkbox-primary input[name="flag[]"]', function () {
+jQuery(document).on('change', '.header-seaech-checkbox .form-check input[name="flag[]"]', function () {
     var obj = jQuery(this);//aaaa
     var pname = obj.next('label').text();
     var val = obj.val();
@@ -592,8 +592,7 @@ function execute_search() {
     }
     querystr = querystr.substr(0, querystr.length - 1);
     var requeststr = encodeURIComponent(querystr);
-    var filemanage = _filemanage.cons[_filemanage.winid];
-    location.hash = '#searchFile&sid=search&iconview=' + filemanage.view + '&perpage=' + filemanage.perpage + '&searchtype=' + requeststr;
+    location.hash = '#searchFile&sid=search&searchtype=' + requeststr;
 }
 
 //重置函数

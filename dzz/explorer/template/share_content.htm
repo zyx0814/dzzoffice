@@ -2,7 +2,7 @@
 <script type="text/html" id="toolbar">
     <div class="layui-btn-container">
         <button type="button" id="getCheckDataBtn" class="layui-btn layui-btn-normal layui-btn-sm layui-btn-disabled" lay-event="getCheckData" disabled>{lang get_selected_row_data}</button>
-        <button type="button" class="layui-btn layui-btn-danger layui-btn-sm layui-btn-disabled" id="deletebtn" lay-event="delete" disabled>{lang delete}</button>
+        <button type="button" class="layui-btn layui-btn-danger layui-btn-sm layui-btn-disabled" id="deletebtn" lay-event="delete" disabled>{lang del_share}</button>
         <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" lay-event="get">{lang refresh}</button>
     </div>
 </script>
@@ -163,7 +163,7 @@
                 templet: '<a class="dropdown-item" href="javascript:;"><i class="mdi mdi-qrcode pe-2"></i>{lang scan_code}</a>'
                 },{
                 id: 'del',
-                templet: '<a class="dropdown-item" href="javascript:;"><i class="mdi mdi-delete pe-2"></i>{lang cancleshare}</a>'
+                templet: '<a class="dropdown-item" href="javascript:;"><i class="mdi mdi-delete pe-2"></i>{lang del_share}</a>'
                 }],
                 click: function(menudata){
                 if(menudata.id === 'link'){
@@ -190,7 +190,7 @@
                     layer.msg('已复制信息');
                     return true;
                 } else if(menudata.id === 'del'){
-                    layer.confirm('真的删除要 '+ data.name +' 么？'+__lang.delete_share_sure, {title:'确定要删除分享？',skin:'lyear-skin-danger'}, function(index){
+                    layer.confirm('真的要删除 '+ data.name +' 么？'+__lang.delete_share_sure, {title:'确定要删除分享？',skin:'lyear-skin-danger'}, function(index){
                         layer.msg(__lang.deleting_not_please_close, {offset:'10px',time:0});
                         $.post(MOD_URL+'&op=share&do=delshare',{'shareid':data.shareid},function(data){
                             var error_name = '';
@@ -213,18 +213,48 @@
                         });
                     });
                 } else if(menudata.id === 'qrcode'){
-                    layer.photos({
-                        photos: {
-                        "title": data.name,
-                        "start": 0,
-                        "data": [
-                            {
-                            "alt": data.name,
-                            "pid": 1,
-                            "src": data.qrcode,
+                    if (shareQrcodeCache[data.shareid]) {
+                        layer.photos({
+                            photos: {
+                                "title": data.name,
+                                "start": 0,
+                                "data": [
+                                    {
+                                        "alt": data.name,
+                                        "pid": 1,
+                                        "src": shareQrcodeCache[data.shareid],
+                                    }
+                                ]
                             }
-                        ]
+                        });
+                        return;
+                    }
+                    jQuery.getJSON('{MOD_URL}&op=share&do=qrcode&shareid=' + data.shareid, function (json) {
+                        if (json.error) {
+                            layer.msg(json.error, {offset: '10px'});
+                            return;
+                        } else if (json.url) {
+                            // 存入缓存
+                            shareQrcodeCache[data.shareid] = json.url;
+                            layer.photos({
+                                photos: {
+                                    "title": data.name,
+                                    "start": 0,
+                                    "data": [
+                                        {
+                                            "alt": data.name,
+                                            "pid": 1,
+                                            "src": json.url,
+                                        }
+                                    ]
+                                }
+                            });
+                            return;
+                        } else {
+                            layer.msg(__lang.do_failed, {offset: '10px'});
                         }
+                    }).fail(function () {
+                        layer.msg(__lang.do_failed, {offset: '10px'});
                     });
                 } else if(menudata.id === 'edit'){
                     showWindow('share', MOD_URL + '&op=ajax&do=share&table=1&paths=' + data.shareid, 'get', 0);

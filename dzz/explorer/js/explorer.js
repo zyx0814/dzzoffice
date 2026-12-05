@@ -39,6 +39,8 @@ _explorer.getConfig = function (url, callback) {
 	});
 };
 _explorer.initEvents = function () { //初始化页面事件
+	//导入后端保存的最近搜索
+	if (typeof hsearchLoadRecent === 'function') hsearchLoadRecent();
 	if (_explorer.space && _explorer.space.attachextensions) {
 		attachextensions = (_explorer.space.attachextensions.indexOf('|') != -1) ? _explorer.space.attachextensions.join('|') : _explorer.space.attachextensions;
 		if (attachextensions) attachextensions = "(\.|\/)(" + (attachextensions.join('|')) + ")$";
@@ -52,6 +54,9 @@ _explorer.initEvents = function () { //初始化页面事件
 	}
 	if (_explorer.space && _explorer.space.limitConcurrentUploads) {
 		_upload.limitConcurrentUploads =  _explorer.space.limitConcurrentUploads > 0 ? _explorer.space.limitConcurrentUploads : 3;
+	}
+	if (_explorer.space && _explorer.space.explorermyset && _explorer.space.explorermyset.iconview == 1 && Number(_explorer.space.iconview) > 0) {
+		_filemanage.view = _explorer.space.iconview;
 	}
 	//hashchange事件
 	$(window).on('hashchange', function () {

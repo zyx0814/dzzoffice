@@ -11,7 +11,7 @@ if (!defined('IN_DZZ')) {
 $uid = $_G['uid'];
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 if ($do == 'delshare') {
-    $shareid = explode(',', trim($_GET['shareid']));
+    $shareid = explode(',', trim(isset($_GET['shareid']) ? $_GET['shareid'] : ''));
     $return = [];
     foreach ($shareid as $v) {
         $result = C::t('shares')->delete_by_id($v);
@@ -54,7 +54,6 @@ if ($do == 'delshare') {
                 "sharelink" => $v['sharelink'],
                 "password" => $v['password']?: '',
                 "endtime" => $v['expireday'],
-                "qrcode" => $v['qrcode'],
                 "times" => $v['times'] ? $v['count'] . '/' . $v['times'] : lang('no_limit'),
             ];
         }
@@ -78,6 +77,28 @@ if ($do == 'delshare') {
         exit(json_encode($errorResponse));
     }
     exit($jsonReturn);
+} elseif ($do == 'qrcode') {
+    //按需生成分享二维码
+    $shareid = isset($_GET['shareid']) ? intval($_GET['shareid']) : 0;
+    if (!$shareid) {
+        exit(json_encode(['error' => lang('share_not_exists')]));
+    }
+    if (!C::t('shares')->fetch($shareid)) {
+        exit(json_encode(['error' => lang('share_not_exists')]));
+    }
+    $sid = dzzencode($shareid);
+    if (is_file($_G['setting']['attachdir'] . './qrcode/' . $sid[0] . '/' . $sid . '.png')) {
+        $url = $_G['setting']['attachurl'] . './qrcode/' . $sid[0] . '/' . $sid . '.png';
+    } else {
+        $target = './qrcode/' . $sid[0] . '/' . $sid . '.png';
+        $targetpath = dirname($_G['setting']['attachdir'] . $target);
+        dmkdir($targetpath);
+        if (!@getimagesize($_G['setting']['attachdir'] . $target)) {//生成二维码
+            QRcode::png(($_G['setting']['siteurl'] . 'index.php?mod=shares&sid=' . $sid), $_G['setting']['attachdir'] . $target, 'M', 4, 2);
+        }
+        $url = $_G['setting']['attachurl'] . $target;
+    }
+    exit(json_encode(['url' => $url]));
 } else {
     require template('share_content');
 }

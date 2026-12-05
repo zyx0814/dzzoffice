@@ -12,7 +12,7 @@ $uid = $_G['uid'];
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 if ($do == 'filelist') {
     $sid = htmlspecialchars($_GET['sid']);
-    $perpage = isset($_GET['perpage']) ? intval($_GET['perpage']) : 20;//默认每页条数
+    $perpage = isset($_GET['perpage']) ? intval($_GET['perpage']) : 100;//默认每页条数
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);//页码数
     $disp = isset($_GET['disp']) ? intval($_GET['disp']) : 3;
     $asc = isset($_GET['asc']) ? intval($_GET['asc']) : 0;
@@ -74,7 +74,10 @@ if ($do == 'filelist') {
         }
     }
 
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 3;//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : intval(C::t('user_setting')->fetch_by_skey('iconview', $_G['uid']));
+    if ($iconview <= 0) {
+        $iconview = 3;
+    }
     if ($data === null) {
         $data = [];
     }

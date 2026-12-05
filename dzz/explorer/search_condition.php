@@ -9,6 +9,7 @@ if (!defined('IN_DZZ')) {
     exit('Access Denied');
 }
 $uid = $_G['uid'];
+
 if (isset($_GET['requestfile']) && $_GET['requestfile']) {
     $positions = [];
     $explorer_setting = get_resources_some_setting();
@@ -38,6 +39,49 @@ if (isset($_GET['requestfile']) && $_GET['requestfile']) {
 
     }
     exit(json_encode($positions));
+} elseif ($_GET['do'] == 'getrecentsearch') {
+    //最近搜索：读当前用户 user_setting.recent_search，最多 10 条
+    $items = [];
+    if ($uid) {
+        $val = C::t('user_setting')->fetch_by_skey('recent_search', $uid);
+        if ($val) {
+            $arr = dunserialize($val);
+            if (is_array($arr)) {
+                foreach ($arr as $one) {
+                    if (!is_array($one) || empty($one['s'])) continue;
+                    $items[] = [
+                        's' => $one['s'],
+                        'q' => isset($one['q']) ? $one['q'] : '',
+                        'label' => isset($one['label']) ? $one['label'] : '',
+                        'at' => isset($one['at']) ? intval($one['at']) : 0,
+                    ];
+                    if (count($items) >= 10) break;
+                }
+            }
+        }
+    }
+    exit(json_encode(['items' => $items]));
+} elseif ($_GET['do'] == 'saverecentsearch') {
+    //最近搜索：整表覆盖写回，去重并只保留 10 条
+    if (!$uid) exit(json_encode(['error' => 'nologin', 'items' => []]));
+    $arr = json_decode(isset($_GET['items']) ? $_GET['items'] : '', true);
+    if (!is_array($arr)) $arr = [];
+    $out = $seen = [];
+    foreach ($arr as $one) {
+        if (!is_array($one) || empty($one['s'])) continue;
+        $s = trim((string)$one['s']);
+        if ($s === '' || isset($seen[$s])) continue;
+        $seen[$s] = 1;
+        $out[] = [
+            's' => mb_substr($s, 0, 500),
+            'q' => isset($one['q']) ? mb_substr((string)$one['q'], 0, 100) : '',
+            'label' => isset($one['label']) ? mb_substr((string)$one['label'], 0, 100) : '',
+            'at' => time(),
+        ];
+        if (count($out) >= 10) break;
+    }
+    C::t('user_setting')->update_by_skey('recent_search', serialize($out), $uid);
+    exit(json_encode(['items' => $out]));
 } elseif ($_GET['do'] == 'getuser') {
     $term = trim($_GET['q']);
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);

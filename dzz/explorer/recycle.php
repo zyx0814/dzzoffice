@@ -12,13 +12,12 @@ $uid = $_G['uid'];
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 //按条件筛选内容
 if ($do == 'filelist') {
-    $usersettings = C::t('user_setting')->fetch_all_user_setting($_G['uid']);
     $sid = htmlspecialchars($_GET['sid']);
     //分页
-    $limit = isset($_GET['perpage']) ? intval($_GET['perpage']) : 20;//默认每页条数
+    $limit = isset($_GET['perpage']) ? intval($_GET['perpage']) : 100;//默认每页条数
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);//页码数
     $start = ($page - 1) * $limit;//开始条数
-    $disp = isset($_GET['disp']) ? intval($_GET['disp']) : ($usersettings['recycledisp'] ? intval($usersettings['recycledisp']) : 4);
+    $disp = isset($_GET['disp']) ? intval($_GET['disp']) : 4;
     $keyword = isset($_GET['keyword']) ? urldecode($_GET['keyword']) : '';
     $asc = (isset($_GET['asc'])) ? intval($_GET['asc']) : 0;
     $order = $asc > 0 ? 'ASC' : "DESC";
@@ -86,35 +85,28 @@ if ($do == 'filelist') {
         $condition[] = [' re.deldateline <= ' . $enddate, 'stringsql', 'and'];
 
     }
-    $data = C::t('resources_recyle')->fetch_all_recycle($start, $limit, $condition, $ordersql);
-    if ($data !== null && is_array($data)) {
-        if (count($data) >= $limit) {
-            $total = $start + $limit * 2 - 1;
-        } else {
-            $total = $start + count($data);
-        }
-    } else {
-        // 处理 $data 为 null 或无效的情况
-        $total = $start; // 或者其他合适的默认值
+    $count = C::t('resources_recyle')->fetch_all_recycle($start, $limit, $condition, $ordersql, true);
+    if ($count) {
+        $data = C::t('resources_recyle')->fetch_all_recycle($start, $limit, $condition, $ordersql);
     }
-    $iconview = (isset($_GET['iconview'])) ? intval($_GET['iconview']) : intval($usersettings['recycleiconview']);//排列方式
-    if (!$json_data = json_encode($data)) $data = [];
-    if (!$json_data = json_encode($folderdata)) $folderdata = [];
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : intval(C::t('user_setting')->fetch_by_skey('iconview', $_G['uid']));
+    if ($iconview <= 0) {
+        $iconview = 3;
+    }
     //返回数据
     $return = [
         'sid' => $sid,
         'data' => $data ?: [],
-        'folderdata' => $folderdata ?: [],
+        'folderdata' => [],
         'param' => [
             'disp' => $disp,
             'view' => $iconview,
             'page' => $page,
             'perpage' => $limit,
             'bz' => $bz,
-            'total' => $total,
+            'total' => $count ?: 0,
             'asc' => $asc,
             'keyword' => $keyword,
-            'tags' => $tags,
             'exts' => $exts,
             'localsearch' => $bz ? 1 : 0,
             'fid' => '',
@@ -122,46 +114,6 @@ if ($do == 'filelist') {
     ];
     exit(json_encode($return));
 } else {
-    //分页
-    $limit = isset($_GET['perpage']) ? intval($_GET['perpage']) : 20;//默认每页条数
-    $page = empty($_GET['page']) ? 0 : intval($_GET['page']);//页码数
-    $start = $page;//开始条数
-    $limitsql = "limit $start,$perpage";
-    $disp = isset($_GET['disp']) ? intavel($_GET['disp']) : 3;
-
-    $keyword = isset($_GET['keyword']) ? urldecode($_GET['keyword']) : '';
-
-    $asc = (isset($_GET['asc'])) ? intval($_GET['asc']) : 1;
-
-    $order = $asc > 0 ? 'ASC' : "DESC";
-
-    switch ($disp) {
-        case 0:
-            $orderby = 'r.name';
-            break;
-        case 1:
-            $orderby = 'r.size';
-            break;
-        case 2:
-            $orderby = 'r.pfid';
-            break;
-        case 3:
-            $orderby = 're.uid';
-            break;
-        case 4:
-            $orderby = 're.deldateline';
-            break;
-
-    }
-    $ordersql = '';
-    if (is_array($orderby)) {
-        foreach ($orderby as $key => $value) {
-            $orderby[$key] = $value . ' ' . $order;
-        }
-        $ordersql = ' ORDER BY ' . implode(',', $orderby);
-    } elseif ($orderby) {
-        $ordersql = ' ORDER BY ' . $orderby . ' ' . $order;
-    }
     //我的
     $explorer_setting = get_resources_some_setting();
     if ($explorer_setting['useronperm']) {

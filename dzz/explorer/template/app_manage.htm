@@ -48,17 +48,17 @@
 					</div>
 				</div>
 				<div class="row mb-3">
-					<label class="col-sm-2">显示模式</label>
+					<label class="col-sm-2">文件夹视图模式</label>
 					<div class="col-sm-10">
 					<div class="form-check form-check-inline">
 						<input class="form-check-input" type="radio" id="iconview1" name="explorermyset[iconview]" value="1" <!--{if $explorermyset['iconview']==1}-->checked<!--{/if}-->>
-						<label class="form-check-label" for="iconview1">适用于所有文件夹</label>
+						<label class="form-check-label" for="iconview1">个人统一视图</label>
 					</div>
 					<div class="form-check form-check-inline">
 						<input class="form-check-input" type="radio" id="iconview2" name="explorermyset[iconview]" value="0" <!--{if !$explorermyset['iconview']}-->checked<!--{/if}-->>
-						<label class="form-check-label" for="iconview2">适用于单个文件夹</label>
+						<label class="form-check-label" for="iconview2">管理员预设</label>
 					</div>
-					<span class="form-text">为每个文件夹选择视图模式，或对所有文件夹使用相同的视图模式</span>
+					<span class="form-text">个人统一设置全局生效，或采用管理员为各个文件夹单独配置的视图</span>
 					</div>
 				</div>
 			</div>

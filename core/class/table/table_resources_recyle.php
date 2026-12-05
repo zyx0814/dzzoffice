@@ -176,7 +176,7 @@ class table_resources_recyle extends dzz_table {
         }
         if ($or) $wheresql .= " and (" . implode(' OR ', $or) . ")";
         if ($count) {
-            return DB::result_first("select count(*) from %t re left join %t r on re.rid=r.rid left join %t f on re.pfid=f.fid  $wheresql  $ordersql $limitsql ", $params);
+            return DB::result_first("select count(*) from %t re left join %t r on re.rid=r.rid left join %t f on re.pfid=f.fid  $wheresql", $params);
         }
         $selectfileds = "re.id,re.deldateline,re.username,re.filename,re.pathinfo,r.name,r.size,r.rid,re.pfid,r.type,r.pfid,r.oid,r.gid";
         foreach (DB::fetch_all("select $selectfileds from %t re 

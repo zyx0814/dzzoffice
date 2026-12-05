@@ -41,53 +41,52 @@ $(document).ready(function(e) {
 	$('.address-crumb').html('<div class="crumb-item"><a href="javascript:;" class="routes dcolor">{lang type}</a><i class="mdi mdi-chevron-right text-muted"></i></div>');
 	id = id.replace(/#searchFile/, '&op=searchFile&do=filelist');
 	_filemanage.getData(_explorer.appUrl+'&op=catsearch&do=filelist&sid=cat-'+id);
+	var conditioncatsearch = {'ext':[],'tag':[]};
+	var catid=hash.replace(/(.+?)\&id\=/,'');
+	//点击扩展名
+	$(document).off('click.filesearch').on('click.filesearch','.own-type .list-chose',function(){
+		$('span.badge', this).toggleClass('active');
+		var isext=jQuery(this).closest('.own-type').hasClass('ext');
+		var ext = $('span',this).data('ext');
+		if(typeof ext == 'undefined'){
+			var ext = $('span',this).data('tid');
+		}
+		var extpreg = /\.\w+/;
+
+		if($(this).hasClass('fileclick')){
+			if(isext){
+				ext = ext.replace('.','');
+				var index = $.inArray(ext,conditioncatsearch.ext);
+				if(index != -1){
+					conditioncatsearch.ext.splice(index,1);
+				}
+			}else{
+				var index = $.inArray(ext,conditioncatsearch.tag);
+				if(index != -1){
+					conditioncatsearch.tag.splice(index,1);
+				}
+			}
+			$(this).removeClass('fileclick');
+		}else{
+			if(isext){
+				ext = ext.replace('.','');
+				if($.inArray(ext,conditioncatsearch.ext) == -1){
+					conditioncatsearch.ext.push(ext);
+				}
+			}else{
+				if($.inArray(ext,conditioncatsearch.tag) == -1){
+					conditioncatsearch.tag.push(ext);
+				}
+			}
+			$(this).addClass('fileclick');
+		}
+		var filemanage=_filemanage.cons['cat-'+catid];
+
+		filemanage.exts=(conditioncatsearch.ext.length > 0) ? conditioncatsearch.ext.join(','):'';
+
+		filemanage.tags=(conditioncatsearch.tag.length > 0) ? conditioncatsearch.tag.join(','):'';
+
+		_filemanage.cons['cat-'+catid].pageClick();
+	})
 });
-var conditioncatsearch = {'ext':[],'tag':[]};
-var hash=location.hash;
-var catid=hash.replace(/(.+?)\&id\=/,'');
-//点击扩展名
-$(document).off('click.filesearch').on('click.filesearch','.own-type .list-chose',function(){
-	$('span.badge', this).toggleClass('active');
-	var isext=jQuery(this).closest('.own-type').hasClass('ext');
-    var ext = $('span',this).data('ext');
-    if(typeof ext == 'undefined'){
-        var ext = $('span',this).data('tid');
-    }
-    var extpreg = /\.\w+/;
-
-	if($(this).hasClass('fileclick')){
-        if(isext){
-            ext = ext.replace('.','');
-            var index = $.inArray(ext,conditioncatsearch.ext);
-            if(index != -1){
-                conditioncatsearch.ext.splice(index,1);
-            }
-        }else{
-            var index = $.inArray(ext,conditioncatsearch.tag);
-            if(index != -1){
-                conditioncatsearch.tag.splice(index,1);
-            }
-        }
-		$(this).removeClass('fileclick');
-	}else{
-        if(isext){
-            ext = ext.replace('.','');
-            if($.inArray(ext,conditioncatsearch.ext) == -1){
-                conditioncatsearch.ext.push(ext);
-            }
-        }else{
-            if($.inArray(ext,conditioncatsearch.tag) == -1){
-                conditioncatsearch.tag.push(ext);
-            }
-        }
-		$(this).addClass('fileclick');
-	}
-	var filemanage=_filemanage.cons['cat-'+catid];
-
-    filemanage.exts=(conditioncatsearch.ext.length > 0) ? conditioncatsearch.ext.join(','):'';
-
-    filemanage.tags=(conditioncatsearch.tag.length > 0) ? conditioncatsearch.tag.join(','):'';
-
-	_filemanage.cons['cat-'+catid].pageClick();
-})
 </script>

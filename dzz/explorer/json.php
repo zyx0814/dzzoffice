@@ -56,6 +56,7 @@ $data['sourcedata'] = [
 ];
 $space['attachextensions'] = $space['attachextensions'] ? explode(',', $space['attachextensions']) : [];
 $space['explorermyset'] = dunserialize(C::t('user_setting')->fetch_by_skey('explorermyset', $uid));
+$space['iconview'] = C::t('user_setting')->fetch_by_skey('iconview', $uid) ?: 0;
 $space['limitConcurrentUploads'] = $_G['setting']['explorer_limitConcurrentUploads'] ? intval($_G['setting']['explorer_limitConcurrentUploads']) : 3;
 $data['space'] = $space;
 $infoPanelOpened = C::t('user_setting')->fetch_by_skey('infoPanelOpened');

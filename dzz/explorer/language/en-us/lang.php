@@ -409,5 +409,12 @@ $lang = [
     'space_used' => 'Space Used',
     'space_total' => 'Space Total',
     'cover_edit' => "Edited cover for <a href='javascript:;' onclick=\"location.hash='{hash}';\">{filename}</a>",
-    'cover_delete' => "Restored default cover for <a href='javascript:;' onclick=\"location.hash='{hash}';\">{filename}</a>"
+    'cover_delete' => "Restored default cover for <a href='javascript:;' onclick=\"location.hash='{hash}';\">{filename}</a>",
+    'hsearch_recent_search' => 'Recent searches',
+    'hsearch_advanced_filter' => 'Advanced filters',
+    'hsearch_no_recent' => 'No recent searches yet',
+    'hsearch_selected_count' => '{n} filters applied',
+    'hsearch_need_condition' => 'Enter a keyword or select a filter',
+    'hsearch_custom_ext' => 'Custom extension',
+    'hsearch_ext_placeholder' => 'Comma separated, e.g. zip,rar',
 ];

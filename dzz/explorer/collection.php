@@ -12,7 +12,7 @@ $uid = $_G['uid'];
 $do = isset($_GET['do']) ? trim($_GET['do']) : '';
 if ($do == 'filelist') {
     $sid = htmlspecialchars($_GET['sid']);
-    $limit = isset($_GET['perpage']) ? intval($_GET['perpage']) : 20;//默认每页条数
+    $limit = isset($_GET['perpage']) ? intval($_GET['perpage']) : 100;//默认每页条数
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);//页码数
     $start = ($page - 1) * $limit;//开始条数
     $limitsql = "limit $start,$limit";
@@ -86,10 +86,13 @@ if ($do == 'filelist') {
     }
 
     $disp = isset($_GET['disp']) ? intval($_GET['disp']) : 0;//文件排序
-    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : 3;//排列方式
+    $iconview = isset($_GET['iconview']) ? intval($_GET['iconview']) : intval(C::t('user_setting')->fetch_by_skey('iconview', $_G['uid']));
+    if ($iconview <= 0) {
+        $iconview = 3;
+    }
     $total = $count ?: 0;//总条数
     if (!$json_data = json_encode($data)) $data = [];
-    if (!$json_data = json_encode($foldedata)) $folderdata = [];
+    if (!$json_data = json_encode($folderdata)) $folderdata = [];
     //返回数据
     $return = [
         'sid' => $sid,
