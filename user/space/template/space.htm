@@ -1,59 +1,89 @@
 {eval $lyeartheme=true}
 <!--{template lyear:header_simple}-->
 <style>
-	body {
-		overflow: auto;
+	body{overflow:auto;background:#f2f5f9;background-image:linear-gradient(180deg,#e9f0f9 0,#f2f5f9 320px)}
+	.profile-card-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px 16px}
+	.profile-card{width:100%;max-width:640px;overflow:hidden;border:1px solid #e6ecf4;border-radius:16px;background:#fff;box-shadow:0 18px 44px -20px rgba(16,42,80,.28)}
+	.profile-cover{position:relative;height:116px;overflow:hidden;background-color:#007bff;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 12px),linear-gradient(118deg,#2f7fe0 0%,#007bff 48%,#7cc4ff 100%)}
+	.profile-cover::before{content:"";position:absolute;top:-104px;right:-58px;width:248px;height:248px;border-radius:50%;background:radial-gradient(circle at 34% 36%,rgba(255,255,255,.28) 0%,rgba(255,255,255,.11) 56%,rgba(255,255,255,.04) 100%)}
+	.profile-cover::after{content:"";position:absolute;left:-58px;bottom:-76px;width:152px;height:152px;border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+	.profile-cover .cover-site{position:absolute;right:18px;bottom:12px;z-index:1;font-size:14px;letter-spacing:.2em;color:rgba(255,255,255,.72)}
+	.profile-avatar{margin-top:-52px;text-align:center;position:relative;z-index:1}
+	.profile-avatar .img-avatar-96{display:inline-block;border-radius:50%;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(16,42,80,.16)}
+	.profile-avatar .img-avatar{display:block}
+	.profile-ident{padding:14px 28px 0;text-align:center}
+	.profile-name{font-size:1.375rem;font-weight:600;line-height:1.4;color:#17233a;letter-spacing:.01em;word-break:break-word}
+	.profile-tags{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+	.profile-level{display:inline-block;padding:3px 10px;border:1px solid #e3ebf5;border-radius:999px;background:#f3f7fc;color:#4a5a70;font-size:.75rem;font-weight:400;line-height:1.5}
+	.profile-level.is-role{border-color:#d6e6ff;background:#eaf2ff;color:#007bff}
+	.profile-fields{margin:0;padding:0 28px;list-style:none;text-align:left}
+	.profile-fields li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #f1f4f8;font-size:.875rem}
+	.profile-fields li:first-child{border-top:0}
+	.profile-fields .field-label{flex:0 0 96px;display:flex;align-items:center;gap:6px;color:#8794a8;line-height:1.6}
+	.profile-fields .field-label .mdi{width:16px;font-size:1rem;color:#a9b4c4;text-align:center}
+	.profile-fields .field-value{flex:1;min-width:0;color:#29364b;line-height:1.6;word-break:break-word}
+	.profile-fields .field-value .text-muted{color:#b3bdcb !important}
+	.profile-card > .profile-ident:last-child{padding-bottom:28px}
+	.profile-card > .profile-fields:last-child{padding-bottom:12px}
+	.profile-actions{padding:10px 28px 26px}
+	.profile-actions .btn{height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:.875rem;font-weight:500;box-shadow:0 6px 14px -8px rgba(13,110,253,.6)}
+	@media (max-width:575.98px){
+		.profile-card-wrap{align-items:flex-start;padding:16px 10px 32px}
+		.profile-cover{height:98px}
+		.profile-avatar{margin-top:-44px}
+		.profile-avatar .img-avatar-96,.profile-avatar .img-avatar-96 span,.profile-avatar .img-avatar-96 img{width:80px;height:80px;line-height:80px;font-size:34px}
+		.profile-ident{padding:12px 20px 0}
+		.profile-name{font-size:1.125rem}
+		.profile-fields{padding:0 20px}
+		.profile-fields li{flex-direction:column;gap:2px;padding:11px 0}
+		.profile-fields .field-label{flex:none;font-size:.75rem}
+		.profile-fields .field-value{font-size:.875rem}
+		.profile-actions{padding:8px 20px 22px}
 	}
-.specification-list {
-    margin-top: 30px;
-    margin-bottom: 30px;
-}
-.specification-list li {
-    text-align: left;
-	display: flex;
-	flex-wrap: wrap;
-}
-.specification-list li .name-specification {
-    font-weight: 700;
-}
-.specification-list li .status-specification {
-    margin-left: auto;
-    float: right;
-}
 </style>
-<div class="container-fluid">
-	<div class="card container shadow">
-		<div class="card-body">
-			<div class="text-center">
-				<h3 class="text-truncate"><strong>$space['username']</strong></h3>
-				<div class="img-avatar-96 w-100">
-					{eval echo avatar_block($uid);}
-				</div>
-			</div>
-			<ul class="specification-list list-group list-group-flush">
-				<!--{if $uid==$_G['uid'] || $_G['adminid']}-->
-				<li class="list-group-item">
-					<span class="name-specification">{lang email}</span>
-					<span class="status-specification">$space['email']</span>
-				</li>
-				<li class="list-group-item">
-					<span class="name-specification">手机号码</span>
-					<span class="status-specification">{eval echo $space['phone'] ? $space['phone'] : '暂无';}</span>
-				</li>
-				<li class="list-group-item">
-					<span class="name-specification">{lang weixin}</span>
-					<span class="status-specification">{eval echo $space['weixinid'] ? $space['weixinid'] : '暂无';}</span>
-				</li>
-				<!--{/if}-->
-				<!--{loop $profiles $key $value}-->
-				<li class="list-group-item">
-				<span class="name-specification">$value[title]</span>
-				<span class="status-specification">$value[value]</span>
-				</li>
-				<!--{/loop}-->
-			</ul>
-			<!--{if $uid==$_G['uid'] || $_G['adminid']}--><div class="d-grid"><a class="btn btn-primary" href="user.php?mod=profile"><b>{lang edit_data}</b></a></div><!--{/if}-->
+<div class="profile-card-wrap">
+	<div class="profile-card">
+		<div class="profile-cover">
+			<span class="cover-site">$_G['setting']['sitename']</span>
 		</div>
+		<div class="profile-avatar">
+			<div class="img-avatar-96">{eval echo avatar_block($uid);}</div>
+		</div>
+		<div class="profile-ident">
+			<div class="profile-name">$space['username']</div>
+			<!--{if $usergroup['grouptitle']}-->
+			<div class="profile-tags" title="{lang usergroup}"><span class="profile-level is-role">$usergroup['grouptitle']</span></div>
+			<!--{/if}-->
+		</div>
+		<ul class="profile-fields">
+			<!--{if $uid == $_G['uid'] || $_G['adminid']}-->
+			<li>
+				<span class="field-label"><i class="mdi mdi-email-outline"></i>{lang email}</span>
+				<span class="field-value"><!--{if $space['email']}-->$space['email']<!--{else}--><span class="text-muted">{lang none}</span><!--{/if}--></span>
+			</li>
+			<li>
+				<span class="field-label"><i class="mdi mdi-cellphone"></i>{lang cellphone}</span>
+				<span class="field-value"><!--{if $space['phone']}-->$space['phone']<!--{else}--><span class="text-muted">{lang none}</span><!--{/if}--></span>
+			</li>
+			<li>
+				<span class="field-label"><i class="mdi mdi-wechat"></i>{lang weixin}</span>
+				<span class="field-value"><!--{if $space['weixinid']}-->$space['weixinid']<!--{else}--><span class="text-muted">{lang none}</span><!--{/if}--></span>
+			</li>
+			<!--{/if}-->
+			<!--{if $profiles}-->
+			<!--{loop $profiles $key $value}-->
+			<li>
+				<span class="field-label">$value[title]</span>
+				<span class="field-value">$value[value]</span>
+			</li>
+			<!--{/loop}-->
+			<!--{/if}-->
+		</ul>
+		<!--{if $uid == $_G['uid']}-->
+		<div class="profile-actions">
+			<a class="btn btn-primary w-100" href="user.php?mod=profile"><i class="mdi mdi-account-edit me-1"></i>{lang edit_data}</a>
+		</div>
+		<!--{/if}-->
 	</div>
 </div>
-<!--{template lyear:footer_simple}--> 
+<!--{template lyear:footer_simple}-->

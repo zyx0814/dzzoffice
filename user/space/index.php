@@ -27,12 +27,11 @@ $user = [];
 
 if (!$_G['cache']['usergroups']) loadcache('usergroups');
 $usergroup = $_G['cache']['usergroups'][$space['groupid']];
-$profiles['usergroup'] = ['title' => lang('usergroup'), 'value' => $usergroup['grouptitle']];
 //资料用户所在的部门
 $department = '';
 foreach (C::t('organization_user')->fetch_orgids_by_uid($uid) as $orgid) {
     $orgpath = C::t('organization')->getPathByOrgid($orgid, false);
-    $department .= '<span class="badge bg-primary rounded-pill me-2 fs-7">' . implode('-', ($orgpath)) . '</span>';
+    $department .= '<span class="profile-level m-1">' . implode('-', ($orgpath)) . '</span>';
 }
 if (empty($department)) $department = lang('not_join_agency_department');
 $profiles['department'] = ['title' => lang('category_department'), 'value' => $department];

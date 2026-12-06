@@ -1,725 +1,934 @@
+(function () {
+    var box = document.getElementById('hsearch');
+    var field = document.getElementById('hsearchField');
+    var input = document.getElementById('searchval');
+    if (!box || !field || !input) return;
+
+    var hash = location.hash || '';
+    if (hash.indexOf('searchFile') < 0) return;
+
+    var m = hash.match(/[?&]searchtype=([\s\S]*)$/);
+    if (!m) return;
+
+    var qs = m[1];
+    try { qs = decodeURIComponent(qs); } catch (e) { }
+
+    var km = qs.match(/(?:^|&)keywords=([^&]*)/);
+    var kw = km ? km[1] : '';
+    if (kw) {
+        try { kw = decodeURIComponent(kw); } catch (e2) { }
+    }
+
+    /* 有关键词或任一个筛选条件，都要在首帧就把清空按钮显示出来 */
+    var hasCond = /(?:^|&)(type|fid|uid|flagval|after|before)=/.test(qs);
+    if (!kw && !hasCond) return;
+
+    if (kw) input.value = kw;
+
+    var clear = document.getElementById('emptysearchcondition');
+    if (clear) clear.style.display = 'inline-flex';
+})();
+
 var searchjson = {
     'after': 0,
     'before': 0,
     'owner': 0,
     'type': 0,
     'position': [],
-    'keywords': 0,
+    'keywords': '',
     'uid': 0,
     'fid': [],
     'flag': [],
-    'flagval':[]
+    'flagval': []
 };
 
-//判断搜索条件是否为空
-function ishascondition() {
-    for (var o in searchjson) {
-        if (searchjson[o] != false) {
-            $('#emptysearchcondition').removeClass('hide');
-            return true;
-        }
+var hsearch = {
+    panel: null,
+    recent: [],
+    recentLoaded: false,
+    lastQuery: '',
+    lastApplied: false,
+    ownerNames: '',
+    activeIndex: -1,
+    prevHash: '',
+    curHash: '',
+    openOnFocus: false,
+    posLoaded: false,
+    posLoading: false,
+    recentLoading: false,
+    recentDirty: false,
+    recentKey: 'dzz_hsearch_recent',
+    recentMax: 10
+};
+
+/* 人员选择器：select2 会自己生成一个容器，必须跟着一起显隐 */
+function hsearchPersonShow(show) {
+    $('#id_label_multiples').toggle(show);
+    $('#id_label_multiples').next('.select2-container').toggle(show);
+}
+
+function unique(arr) {
+    var res = [], json = {};
+    for (var i = 0; i < arr.length; i++) {
+        if (arr[i] === '' || arr[i] === null || arr[i] === undefined) continue;
+        if (!json[arr[i]]) { json[arr[i]] = 1; res.push(arr[i]); }
     }
+    return res;
+}
+
+function hsearchIsEmpty(v) {
+    if (v === 0 || v === '' || v === null || v === undefined || v === false) return true;
+    if (Object.prototype.toString.call(v) === '[object Array]' && v.length === 0) return true;
     return false;
 }
-jQuery(document).ready(function(e) {
-    //特定的人开始
-	//用户名分割问题
-	$("#id_label_multiples").select2({
-		placeholder: "点击或输入开始添加同事",
-		separator: ",",
-		multiple:true,
-        width: '100%',
-		ajax: {
-            url: MOD_URL+'&op=search_condition&do=getuser',
-            dataType: 'json',
-            delay: 250,
-            data: function(params) {
-                return {
-                    q: params.term,
-                    page: params.page || 1
-                };
-            },
-            processResults: function(data, page) {
-                var more = (page * 30) < data.total_count;
-                return {
-                    results: data.items,
-                    pagination: {
-                        more: more
-                    }
-                };
-            }
-        }
-	}).on('change', function (e) {
-		$(this).val();
-		if (typeof e.added != 'undefined') {
-			var username = e.added.text;
-			var userindex = $.inArray(username, usernamearr);
-			if (userindex == -1) {
-				usernamearr.push(username)
-			}
-		} else if (typeof e.removed != 'undefined') {
-			var username = e.removed.text;
-			var userindex = $.inArray(username, usernamearr);
-			if (userindex != -1) {
-				usernamearr.splice(userindex, 1);
-			}
-		}
-		var val = $(this).val();
-		
-		ownerstr = usernamearr.join(',');
-		searchjson['owner'] = ownerstr;
-		searchjson['uid'] = val;
-		searchConditionChange();
-		return false;
-	
-	});
-	//特定的人结束
-	//特定的日期
-    $('.input-daterange').datepicker({
-        autoclose:true,
-        todayHighlight:true,
-        clearBtn:true,
-        language: 'zh_CN',
-        todayBtn: "linked",
-		calendarWeeks: true,
-    });
-});
-jQuery('#searchval').on('keyup',function (event) {//回车搜索
-	if (event.which !="") { e = event.which; }
-	else if (event.charCode != "") { e = event.charCode; }
-	else if (event.keyCode != "") { e = event.keyCode; }
-	
-	if(e==13){
-		parseSearchInputVal(jQuery(this).val());
-        execute_search();
-	}
-});
-jQuery('#searchval').focus(function (e) {//头部搜索框变颜色
-    var hascondition = ishascondition();
-    var placeval=$(this).val();
-    jQuery(this).parent().addClass('focus');
-    if(!hascondition){
-		jQuery('.dropdown-height').show();
-	}
-	dropdown_off();
-});
 
-
-jQuery('#searchval').blur(function (e) {//失去焦点时
-	var hascondition = ishascondition();
-    if (!hascondition) {
-        $('#emptysearchcondition').addClass('hide');
-    }
-})
-
-//清空搜索框
-$(document).on('click', '#emptysearchcondition', function () {
-    $(this).addClass('hide');
-   // allowseracrinputwrite = true;
-	resetting_condition();
-	$('#searchval').val('').focus();
-    var recenttargetDom = document.querySelector('.document-data[data-hash="recent"]');
-    if (recenttargetDom) {
-        recenttargetDom.click();
-    }
-})
-
-//搜索js，默认单条件搜索
-$('.less_searchcondition li').click(function (e) {
-    var type = $(this).find('a').data('val');
-    if (typeof type == 'undefined') {
-        $('.dropdown-height').hide();
-        show_more_search_condition(e);
-    } else {
-        resetting_condition();
-        $('#searchval').val('type:' + type + ' ');
-        searchjson['type'] = type;
-        $('.dropdown-height').hide();
-        searchConditionChange();
-        execute_search();
-    }
-
-});
-
-var emptypreg = /^\s*$/i;
-function show_more_search_condition(e) {
-
-    var positionfill = jQuery('#positionsearch').data('fill');
-    if (!positionfill) {
-        jQuery.post(MOD_URL+'&op=search_condition', {'requestfile': true}, function (data) {
-            if (data) {
-                var html = '';
-                for (var o in data) {
-                    var typeinfo = '';
-                    if(data[o]['type'])  typeinfo = '('+data[o]['type']+')';
-                    html += '<div class="form-check form-check-inline"> ' +
-                        '<input type="checkbox" class="form-check-input" id="position'+data[o]['pfid']+'" name="position[]" value="' + data[o]['pfid'] + '"> <label for="position'+data[o]['pfid']+'">' + data[o]['pname'] +typeinfo+ '</label> </div>';
-                }
-                jQuery('#header-seaech-checkbox').append(html);
-                jQuery('#positionsearch').data('fill', true);
-                if (searchjson['fid']) {
-                    var fids = searchjson['fid'];
-                    for (var f in fids) {
-                        $('#header-seaech-checkbox').find('input[value="' + fids[f] + '"]').prop('checked', true);
-                    }
-
-                }
-            }
-        }, 'json').fail(function (jqXHR, textStatus, errorThrown) {
-            showmessage(__lang.do_failed, 'error', 3000, 1);
-        });
-    }
-    if (positionfill && searchjson['fid'] && searchjson['fid'].length) {
-        var fids = searchjson['fid'];
-        for (var f in fids) {
-            $('#header-seaech-checkbox').find('input[value="' + fids[f] + '"]').prop('checked', true);
-        }
-
-    }
-    //类型设置
-    if (searchjson['type']) {
-        var text = $('.search_type li a[data-val="' + searchjson['type'] + '"]').text();
-        jQuery('.search_type').closest('.dropdown-type').find('.anytime').text(text);
-    }
-    if (typeof searchjson['userselect'] != 'undefined') {
-       $('#id_label_multiples').select2('data', searchjson['userselect']);
-    }
-   
-    //特定用户设置
-    if (searchjson['uid'] && searchjson['uid'].length >0) {
-        var text = $('.searchowner li a[data-val="user"]').text();
-        jQuery('.searchowner').closest('.dropdown-type').find('.anytime').text(text);
-        jQuery('.searchowner').parents('.dropdown-type').find('.typeowner,.name_emile').show();
-    }else{
-		 //用户设置
-		if (searchjson['owner']) {
-			var text = $('.searchowner li a[data-val="' + searchjson['owner'] + '"]').text();
-			jQuery('.searchowner').closest('.dropdown-type').find('.anytime').text(text);
-			jQuery('.searchowner').parents('.dropdown-type').find('.typeowner').hide();
-		}else if(searchjson['owner'] == false){
-			var text = $('.searchowner li a[data-val="all"]').text();
-			jQuery('.searchowner').closest('.dropdown-type').find('.anytime').text(text);
-			jQuery('.searchowner').parents('.dropdown-type').find('.typeowner').hide();
-		}
-	}
-    //收藏和回收站
-    if (searchjson.flagval) {
-        for(var o in searchjson.flagval){
-            $('.header-seaech-checkbox').find('input[value="' + searchjson.flagval[o] + '"]').prop('checked', true);
-        }
-
-    }
-    //文件位置
-    if (searchjson['fid']) {
-        var fids = searchjson['fid'];
-        for (var f in fids) {
-            $('#header-seaech-checkbox').find('input[value="' + fids[f] + '"]').prop('checked', true);
-        }
-
-    }
-    //文件时间
-    if(searchjson['after'] && !searchjson['before']){
-        var day = getRecentNum(searchjson['after']);
-        var dayarr = [1,-1,-7,-30,-90];
-        if($.inArray(day,dayarr) > -1){
-            var text =$('.searchdate').find('li a[data-val="' + day + '"]').text();
-            jQuery('.searchdate').closest('.dropdown-type').find('.anytime').text(text);
-        }else{ //自定义时间
-            var text = $('.searchdate').find('li a[data-val="datetime"]').text();
-            jQuery('.searchdate').closest('.dropdown-type').find('.anytime').text(text);
-            jQuery('.searchdate').parents('.dropdown-type').find('.typexdate').show();
-            $('#selectStart').datepicker('setDate',searchjson['after']);
-            jQuery('#selectEnd').datepicker('setDate',searchjson['before']);
-        }
-	}else if(!searchjson['after'] && !searchjson['before']){
-		  var text = $('.searchdate').find('li a[data-val="all"]').text();
-			jQuery('.searchdate').closest('.dropdown-type').find('.anytime').text(text);
-			jQuery('.searchdate').parents('.dropdown-type').find('.typexdate').hide();
-		
-    }else{
-        var text = $('.searchdate').find('li a[data-val="datetime"]').text();
-        jQuery('.searchdate').closest('.dropdown-type').find('.anytime').text(text);
-        jQuery('.searchdate').parents('.dropdown-type').find('.typexdate').show();
-        $('#selectStart').datepicker('setDate',searchjson['after']);
-        jQuery('#selectEnd').datepicker('setDate',searchjson['before']);
-    }
-
-    if (searchjson['keywords']) {
-        $('#resourcesname').val(searchjson['keywords']);
-    }
-
-    if (jQuery('.dropdown-width').is(":hidden")) {
-        jQuery('.dropdown-width').show();
-        $('.dropdown-width .btn-close').css('position', 'absolute');
-		dropdown_off();
-    } else {
-        jQuery('.dropdown-width').hide();
-    }
-    e.stopPropagation();
+function hsearchToStrArr(v) {
+    if (hsearchIsEmpty(v)) return [];
+    if (Object.prototype.toString.call(v) === '[object Array]') return v;
+    return String(v).split(',');
 }
 
-//根据当前时间获取相差天数
-function getRecentNum(date) {
-    var now = new Date().getTime();
-    var end = new Date(date).getTime();
-    var chaTime = now - end;
-    var days = Math.floor(chaTime / (24 * 3600 * 1000));
-    if (days == 0) {
-        return 1;
-    }
-    return parseInt('-' + days);
-}
-
-jQuery('.input-search-width').click(function (event) {//搜索框三角点击
-    show_more_search_condition(event);
-	 jQuery('.dropdown-height').hide();
-});
-function dropdown_off(){
-	jQuery('.input-search').addClass('focus');
-	jQuery(document).off('mousedown.headersearch').on('mousedown.headersearch',function(e) {//关闭搜索内容
-		if(jQuery(event.target).closest('.input-search,.datepicker').length<1){
-			jQuery('.dropdown-width').hide();
-			jQuery('.dropdown-height').hide();
-			jQuery('#searchval').trigger('blur');
-			jQuery('.input-search').removeClass('focus');
-			jQuery(document).off('mousedown.headersearch')
-		}
-	});
-}
-
-jQuery('.dropdown-width .close').click(function () {//关闭搜索内容
-    jQuery('.dropdown-width').hide();
-});
-
-
-//头部搜索框中类型选择开始
-
-//设置筛选框的值
-function searchConditionChange() {
-    ishascondition();
-    var searcharr = [];
-    for (var o in searchjson) {
-        if (searchjson[o] != false && o != 'uid' && o != 'fid'  && o != 'userselect' && o != 'flagval') {
-            searcharr.unshift(o + ':' + searchjson[o] + ' ');
-        }
-    }
-    var searchval = searcharr.join(' ');
-    $('#searchval').val(searchval);
-
-}
-
-var usernamearr = [];
-//指定类型
-jQuery('.dropdown-type .search_type li').click(function () {
-    var val = jQuery(this).find('a').data('val');
-    if (typeof val == 'undefined') {
-        val = '';
-    }
-    searchjson['type'] = val;
-    var text = jQuery(this).text();
-    jQuery(this).closest('.dropdown-type').find('.anytime').text(text);
-    searchConditionChange();
-})
-
-//指定用户
-jQuery('.dropdown-type .searchowner li').click(function () {
-    var val = jQuery(this).find('a').data('val');
-    if (typeof val == 'undefined') {
-        val = '';
-    }
-    if (val == 'user') {
-        jQuery(this).parents('.dropdown-type').find('.typeowner,.name_emile').show();
-        usernamearr = [];
-        var text = jQuery(this).text();
-        jQuery(this).closest('.dropdown-type').find('.anytime').text(text);
-    } else {
-        jQuery(this).parents('.dropdown-type').find('.typeowner').hide();
-        $('#id_label_multiples').val(null).trigger('change');
-        usernamearr = [];
-        searchjson['owner'] = val;
-        searchjson['uid'] = val;
-        var text = jQuery(this).text();
-        jQuery(this).closest('.dropdown-type').find('.anytime').text(text);
-        searchConditionChange();
-    }
-})
-
-
-//指定时间
-jQuery('.dropdown-type .searchdate li').click(function () {
-    var val = jQuery(this).find('a').data('val');
-    if (typeof val == 'undefined' || val == 'all') {
-        val = '';
-    }
-    //日期选择器
-    if (val == 'datetime') {
-        jQuery(this).parents('.dropdown-type').find('.typexdate').show();
-        var text = jQuery(this).text();
-        jQuery(this).closest('.dropdown-type').find('.anytime').text(text);
-    } else {
-        jQuery(this).parents('.dropdown-type').find('.typexdate').hide();
-        if (val != '') {
-            val = getRecentDate(val);
-        }
-        searchjson['after'] = val;
-        var text = jQuery(this).text();
-        jQuery(this).closest('.dropdown-type').find('.anytime').text(text);
-        searchConditionChange();
-    }
-})
-
-
-
-$('#selectStart').change(function () {
-    var start = $('#selectStart').val();
-    var end = $('#selectEnd').val();
-    if (satrtdate != '' && enddate != '') {
-        var satrtdate = new Date(start);
-        var enddate = new Date(end);
-        if (enddate.getTime() < satrtdate.getTime()) {
-            showmsg('开始时间不能大于结束时间');
-            return false;
-        }
-    }
-    searchjson['after'] = start;
-    searchConditionChange();
-})
-jQuery('#selectEnd').change(function () {
-    var start = $('#selectStart').val();
-    var end = $('#selectEnd').val();
-    if (satrtdate != '' && enddate != '') {
-        var satrtdate = new Date(start);
-        var enddate = new Date(end);
-        if (enddate.getTime() < satrtdate.getTime()) {
-            showmsg('开始时间不能大于结束时间');
-            return false;
-        }
-    }
-    searchjson['before'] = end;
-    searchConditionChange();
-});
-//标记
-jQuery(document).on('change', '.header-seaech-checkbox .form-check input[name="flag[]"]', function () {
-    var obj = jQuery(this);//aaaa
-    var pname = obj.next('label').text();
-    var val = obj.val();
-    if (obj.prop('checked')) {
-        searchjson['flagval'].push(val);
-        searchjson['flag'].push(pname);
-    } else {
-        if (jQuery.inArray(val, searchjson['flagval']) != -1) {
-            searchjson['flagval'].splice(jQuery.inArray(val, searchjson['flagval']), 1);
-        }
-
-        if (jQuery.inArray(pname, searchjson['flag']) != -1) {
-            searchjson['flag'].splice(jQuery.inArray(pname, searchjson['flag']), 1);
-        }
-    }
-    searchConditionChange();
-})
-//位置
-jQuery(document).on('change', '#header-seaech-checkbox .form-check input[name="position[]"]', function () {
-    var obj = jQuery(this);
-    var numpreg = /^\d+$/;
-    var pname = obj.next('label').text();
-    var val = obj.val();
-    if (obj.prop('checked')) {
-        searchjson['fid'].push(val);
-        searchjson['position'].push(pname);
-    } else {
-        if (jQuery.inArray(val, searchjson['fid']) != -1) {
-            searchjson['fid'].splice(jQuery.inArray(val, searchjson['fid']), 1);
-        }
-        if (jQuery.inArray(pname, searchjson['position']) != -1) {
-            searchjson['position'].splice(jQuery.inArray(pname, searchjson['position']), 1);
-        }
-    }
-    searchConditionChange();
-})
-
-//文件名
-jQuery('#resourcesname').blur(function () {
-    var val = jQuery(this).val();
-    searchjson['keywords'] = val;
-    searchConditionChange();
-})
-
-//根据前几天或后几天获取日期函数
 function getRecentDate(num) {
-    var now = new Date;
-    if (num != 1) {
-        now.setDate(now.getDate() + num);//获取num天后的日期
-    }
+    var now = new Date();
+    num = parseInt(num, 10) || 0;
+    if (num !== 0) now.setDate(now.getDate() + num);
     var y = now.getFullYear();
     var m = (now.getMonth() + 1) < 10 ? '0' + (now.getMonth() + 1) : (now.getMonth() + 1);
     var d = now.getDate() < 10 ? '0' + now.getDate() : now.getDate();
     return y + '-' + m + '-' + d;
 }
 
-//多条件搜索提交
-jQuery('#conditionSearchFile').click(function () {
-    jQuery('.dropdown-width').hide();
-    execute_search();
-});
-//点击搜索图标搜索
-$(document).on('click', '.input-search-icon', function () {
-    var val = $('#searchval').val();
-    if (emptypreg.test(val)) {
-        return false;
-    }
-    parseSearchInputVal(val);
-	execute_search();
-	
-});
-//输入框值发生改变
-jQuery('#searchval').change(function(){
-    var val = $(this).val();
-    parseSearchInputVal(val);
-});
-//点击重置搜索条件
-$(document).on('click', '.resetting', function () {
-    resetting_condition();
-});
-//处理输入框值
-function parseSearchInputVal(val){
-    var emptyprge = /\s+/;
-    var questryjson = {'after': 0, 'before': 0, 'owner': 0, 'type': 0, 'position': 0, 'keywords': ''};
-    val = val.split(emptyprge);
-    var splitstr = /\s*:\s*/;
-    for(var o in val){
-        if(splitstr.test(val[o])){
-            var arr =  val[o].split(splitstr);
-            if(typeof questryjson[arr[0]] != 'undefined'){
-                questryjson[arr[0]] = arr[1];
-            }
-        }else{
-            questryjson['keywords'] += val[o]+' ';
-        }
-
-    }
-    createQueryStr(questryjson);
-}
-//根据输入框值生成搜索条件执行搜索
-function createQueryStr(json){
-    var usernoparse = ['self','noself'];
-    var flagnoparse = ['已收藏','在回收站'];
-    var username = '';
-    var foldername = '';
-    if(json['owner']){
-        if($.inArray(json['owner'],usernoparse) == -1 && json['owner'] != 'all'){
-            username = json['owner'];
-        }else if(json['owner'] == 'all'){
-            json.uid = 0;
-        }else{
-            json.uid = json['owner'];
-        }
-    }
-    if(json['position']){
-        var positions = json['position'].split(',');
-        var foldername = '';
-        json.flag = '';
-        for(var o in positions){
-            if(positions[o] == '已收藏'){
-                json.flag += 'isstarred,';
-            }else if(positions[o] == '在回收站'){
-                json.flag += 'isdelete,';
-            }else{
-                foldername += positions[o]+',';
-            }
-
-        }
-        if(json.flag != false && json.flag.charAt(json.flag.length - 1) == ','){
-            json.flag = json.flag.substr(0,json.flag.length - 1);
-        }
-        if(foldername.charAt(foldername.length - 1) == ','){
-            foldername = foldername.substr(0,foldername.length - 1);
-        }
-    }
-    if(foldername || username){
-        $.post(MOD_URL+'&op=searchFile&do=parseinputcondition',{'foldername':foldername,'username':username},function(data){
-            if(data['fids']){
-                json.fid = '';
-                for(var o in data['fids']){
-                    json.fid += data['fids'][o]+',';
-                }
-                if(json.fid && json.fid.charAt(json.fid.length - 1) == ','){
-                    json.fid = json.fid.substr(0,json.fid.length - 1);
-                }
-            }
-            if(data['uids']){
-                json.uid = '';
-                for(var o in data['uids']){
-                    json.uid += data['uids'][o]+',';
-                }
-                if(json.uid && json.uid.charAt(json.uid.length - 1) == ','){
-                    json.uid= json.uid.substr(0,json.uid.length - 1);
-                }
-            }
-            searchjson = json;
-            searchConditionChange();
-            /*execute_search();*/
-        },'json').fail(function (jqXHR, textStatus, errorThrown) {
-            showmessage(__lang.do_failed, 'error', 3000, 1);
-        });
-    }else{
-        searchjson = json;
-        searchConditionChange();
-        /*execute_search();*/
-    }
-    return false;
-
-}
-//生成搜索条件值
-function searchvalbuild() {
-    var searchSubmitCondition = {"after": 0, "before": 0, "type": 0, "keywords": 0, "uid": 0, "fid": 0, "flagval": 0};
-    for (var o in searchSubmitCondition) {
-        if (searchjson[o]) {
-            searchSubmitCondition[o] = searchjson[o];
-        }
-    }
-    return searchSubmitCondition;
+function hsearchDateAdd(dateStr, days) {
+    if (!dateStr) return '';
+    var t = new Date(String(dateStr).replace(/-/g, '/'));
+    if (isNaN(t.getTime())) return dateStr;
+    t.setDate(t.getDate() + days);
+    var y = t.getFullYear();
+    var m = (t.getMonth() + 1) < 10 ? '0' + (t.getMonth() + 1) : (t.getMonth() + 1);
+    var d = t.getDate() < 10 ? '0' + t.getDate() : t.getDate();
+    return y + '-' + m + '-' + d;
 }
 
-//执行搜索
-function execute_search() {
-    var searchSubmitCondition = searchvalbuild();
-    var querystr = '';
-    for (var o in searchSubmitCondition) {
-        if (!searchSubmitCondition[o] || searchSubmitCondition[o].length == 0) {
-            continue;
-        }
-        querystr += o + '=' + searchSubmitCondition[o] + '&';
-    }
-    querystr = querystr.substr(0, querystr.length - 1);
-    var requeststr = encodeURIComponent(querystr);
-    location.hash = '#searchFile&sid=search&searchtype=' + requeststr;
+function getRecentNum(dateStr) {
+    if (!dateStr) return 1;
+    var t = new Date(String(dateStr).replace(/-/g, '/')).getTime();
+    if (isNaN(t)) return 1;
+    var today = new Date(getRecentDate(0).replace(/-/g, '/')).getTime();
+    var d = Math.round((today - t) / 86400000);
+    if (d === 0) return 1;
+    return parseInt('-' + d, 10);
 }
 
-//重置函数
-function resetting_condition() {
-    $('.dropdown-type').each(function () {
-        var obj = $(this);
-        var text = obj.find("a[data-val='all']").text();
-        obj.find('.anytime').text(text);
-        obj.find('.typexdate').hide();
-        obj.find('.typeowner').hide();
-    });
-  	$('#emptysearchcondition').addClass('hide');
-    $('#id_label_multiples').val(null).trigger('change');
-    $('#selectStart').val('');
-    $('#selectEnd').val('');
-    $('#resourcesname').val('');
-    $('.header-seaech-checkbox').find('input').prop('checked', false);
-    searchjson = {
-        'after': 0,
-        'before': 0,
-        'owner': 0,
-        'type': 0,
-        'position': [],
-        'keywords': 0,
-        'uid': 0,
-        'fid': [],
-        'flag': [],
-        'flagval':[]
+function hsearchTypeLabel(val) {
+    var map = {
+        'image': i18n['image'], 'pdf': 'PDF', 'document': i18n['doc'],
+        'excel': i18n['excel'], 'ppt': i18n['ppt'], 'video': i18n['video'], 'folder': i18n['folder']
     };
-	$('#searchval').val('');
+    return map[val] ? map[val] : val;
 }
 
-//设置搜索框的值
-function setSearchCondition() {
-    ishascondition();
+function hsearchDateLabel() {
+    var a = hsearchIsEmpty(searchjson.after) ? '' : String(searchjson.after);
+    var b = hsearchIsEmpty(searchjson.before) ? '' : String(searchjson.before);
+    if (a && !b) {
+        var num = getRecentNum(a);
+        if (num === 1) return i18n['today'];
+        if (num === -1) return i18n['yesterday'];
+        if (num === -7) return i18n['last7'];
+        if (num === -30) return i18n['last30'];
+        if (num === -90) return i18n['last90'];
+        return a + ' 起';
+    }
+    if (!a && b) return '至 ' + b;
+    return a + ' → ' + b;
+}
+
+function hsearchChips() {
     var arr = [];
-    for (var o in searchjson) {
-        if (searchjson[o] != false && o != 'uid' && o != 'fid' && o != 'flagval' && o != 'userselect') {
-            arr.unshift(o + ':' + searchjson[o] + ' ');
+    if (!hsearchIsEmpty(searchjson.type)) {
+        arr.push({ key: 'type', val: String(searchjson.type), label: hsearchTypeLabel(searchjson.type) });
+    }
+    if (!hsearchIsEmpty(searchjson.after) || !hsearchIsEmpty(searchjson.before)) {
+        arr.push({ key: 'date', val: '', label: hsearchDateLabel() });
+    }
+    if (!hsearchIsEmpty(searchjson.uid)) {
+        var u = String(searchjson.uid);
+        var label = (u === 'self') ? i18n['mine'] : ((u === 'noself') ? i18n['notmine'] : (hsearch.ownerNames || i18n['person']));
+        arr.push({ key: 'owner', val: u, label: label });
+    }
+    var fids = hsearchToStrArr(searchjson.fid);
+    for (var i = 0; i < fids.length; i++) {
+        arr.push({ key: 'fid', val: fids[i], label: $('#hsearchPos option[value="' + fids[i] + '"]').text() });
+    }
+    var flags = hsearchToStrArr(searchjson.flagval);
+    for (var j = 0; j < flags.length; j++) {
+        arr.push({ key: 'flagval', val: flags[j], label: (flags[j] === 'isstarred' ? i18n['starred'] : i18n['recycle']) });
+    }
+    return arr;
+}
+
+function hsearchRenderChips() {
+    var arr = hsearchChips();
+    var hasText = !!$.trim($('#searchval').val() || '');
+
+    $('#hsearchFilterBtn').toggleClass('is-active', arr.length > 0);
+
+    var countNode = $('#hsearchCount');
+    if (String(arr.length) !== countNode.text()) {
+        countNode.text(arr.length).addClass('is-bump');
+        clearTimeout(hsearch.bumpTimer);
+        hsearch.bumpTimer = setTimeout(function () { countNode.removeClass('is-bump'); }, 180);
+    }
+    $('#hsearchFpTip').html(arr.length ? i18n['selected_count'].replace('{n}', '<span class="text-primary">' + arr.length + '</span>') : '');
+    /* 只有真的要搜点什么才显示：有关键词、或已选条件；空着不显示，避免占位 */
+    $('#emptysearchcondition').toggle(hasText || arr.length > 0);
+}
+
+/* 取消搜索：清空条件，回到进入搜索前的目录 */
+function hsearchCancelSearch() {
+    var back = hsearch.prevHash;
+
+    resetting_condition();
+    $('#searchval').val('');
+
+    if (back && back.indexOf('searchFile') < 0) {
+        location.hash = back;
+    } else {
+        var recent = document.querySelector('.document-data[data-hash="recent"]');
+        if (recent) { recent.click(); }
+    }
+    hsearchRenderChips();
+    hsearchClosePanel();
+}
+
+/* ---------- 面板 → searchjson ---------- */
+function hsearchReadPanel() {
+    var type = $('#hsearchType').val();
+    if (type === '__ext') {
+        var ext = $.trim($('#hsearchExt').val() || '');
+        searchjson.type = /^[a-z0-9]+(\,[a-z0-9]+)*$/i.test(ext) ? ext : 0;
+    } else {
+        searchjson.type = type || 0;
+    }
+
+    var posVal = $('#hsearchPos').val();
+    if (posVal) {
+        searchjson.fid = [String(posVal)];
+        searchjson.position = [$('#hsearchPos option:selected').text()];
+    } else {
+        searchjson.fid = [];
+        searchjson.position = [];
+    }
+
+    var ov = $('#hsearchOwner').val();
+    if (ov === 'self' || ov === 'noself') {
+        searchjson.uid = ov;
+        searchjson.owner = '';
+    } else if (ov === '__person') {
+        var ids = $('#id_label_multiples').val() || [];
+        searchjson.uid = ids.length ? ids.join(',') : 0;
+        searchjson.owner = hsearch.ownerNames;
+    } else {
+        searchjson.uid = 0;
+        searchjson.owner = '';
+    }
+
+    var dv = $('#hsearchDate').val();
+    if (dv === '') {
+        searchjson.after = 0;
+        searchjson.before = 0;
+    } else if (dv === 'custom') {
+        var s = $.trim($('#selectStart').val() || '');
+        var e = $.trim($('#selectEnd').val() || '');
+        searchjson.after = s || 0;
+        searchjson.before = e ? hsearchDateAdd(e, 1) : 0;
+    } else {
+        var num = parseInt(dv, 10);
+        searchjson.after = getRecentDate(num === 1 ? 0 : num);
+        searchjson.before = (num === -1) ? getRecentDate(0) : 0;
+    }
+
+    var flags = [];
+    if ($('#hsearchFlagStar').prop('checked')) flags.push('isstarred');
+    if ($('#hsearchFlagDel').prop('checked')) flags.push('isdelete');
+    searchjson.flagval = flags;
+    searchjson.flag = [];
+    for (var i = 0; i < flags.length; i++) {
+        searchjson.flag.push(flags[i] === 'isstarred' ? i18n['starred'] : i18n['recycle']);
+    }
+}
+
+/* ---------- searchjson → 面板 ---------- */
+function hsearchSyncPanel() {
+    var type = hsearchIsEmpty(searchjson.type) ? '' : String(searchjson.type);
+    var presets = ['image', 'pdf', 'document', 'excel', 'ppt', 'video', 'folder'];
+    if (!type) {
+        $('#hsearchType').val('');
+        $('#hsearchExt').val('').hide();
+    } else if ($.inArray(type, presets) > -1) {
+        $('#hsearchType').val(type);
+        $('#hsearchExt').val('').hide();
+    } else {
+        $('#hsearchType').val('__ext');
+        $('#hsearchExt').val(type).show();
+    }
+
+    var fids = hsearchToStrArr(searchjson.fid);
+    if (fids.length) {
+        var fid = String(fids[0]);
+        if ($('#hsearchPos option[value="' + fid + '"]').length === 0) {
+            var pname = (searchjson.position && searchjson.position[0]) ? searchjson.position[0] : fid;
+            $('#hsearchPos').append('<option value="' + fid + '"></option>');
+            $('#hsearchPos option[value="' + fid + '"]').text(pname);
+        }
+        $('#hsearchPos').val(fid);
+    } else {
+        $('#hsearchPos').val('');
+    }
+
+    var uid = (hsearchIsEmpty(searchjson.uid) || String(searchjson.uid) === '0') ? '' : String(searchjson.uid);
+    if (uid === 'self' || uid === 'noself') {
+        $('#hsearchOwner').val(uid);
+        hsearchPersonShow(false);
+    } else if (uid) {
+        $('#hsearchOwner').val('__person');
+        hsearchPersonShow(true);
+    } else {
+        $('#hsearchOwner').val('');
+        hsearchPersonShow(false);
+    }
+
+    var a = hsearchIsEmpty(searchjson.after) ? '' : String(searchjson.after);
+    var b = hsearchIsEmpty(searchjson.before) ? '' : String(searchjson.before);
+    if (!a && !b) {
+        $('#hsearchDate').val('');
+        $('#hsearchRange').hide();
+    } else {
+        var num = a ? getRecentNum(a) : null;
+        var isPreset = (num === 1 || num === -1 || num === -7 || num === -30 || num === -90);
+        var beforeMatch = !b || (num === -1 && b === getRecentDate(0));
+        if (isPreset && beforeMatch) {
+            $('#hsearchDate').val(String(num));
+            $('#hsearchRange').hide();
+        } else {
+            $('#hsearchDate').val('custom');
+            $('#hsearchRange').show();
+            $('#selectStart').val(a);
+            $('#selectEnd').val(b ? hsearchDateAdd(b, -1) : '');
         }
     }
-    var searchval = arr.join(' ');
-    $('#searchval').val(searchval);
 
+    var flags = hsearchToStrArr(searchjson.flagval);
+    $('#hsearchFlagStar').prop('checked', $.inArray('isstarred', flags) > -1);
+    $('#hsearchFlagDel').prop('checked', $.inArray('isdelete', flags) > -1);
 }
-//设置搜索框的值
-function setSearchval(searchval) {
-    var empty = /^\s*$/;
-    if(empty.test(searchval)){
-		$('#emptysearchcondition').trigger('click');
+
+/* ---------- 提交搜索 ---------- */
+function searchvalbuild() {
+    var out = { after: 0, before: 0, type: 0, keywords: 0, uid: 0, fid: 0, flagval: 0 };
+    for (var o in out) {
+        if (!hsearchIsEmpty(searchjson[o])) out[o] = searchjson[o];
+    }
+    return out;
+}
+
+/* ---------- 关键词 ---------- */
+function hsearchNormalizeKeywords(str) {
+    str = $.trim(String(str || ''));
+    if (!str) return '';
+    str = str.replace(/，/g, ',');
+    var parts = str.split(',');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+        var p = $.trim(parts[i]);
+        if (p) out.push(p);
+    }
+    return out.join(',');
+}
+
+function hsearchBuildQueryString() {
+    searchjson.keywords = hsearchNormalizeKeywords($('#searchval').val());
+    var cond = searchvalbuild();
+    var parts = [];
+    for (var o in cond) {
+        var v = cond[o];
+        if (hsearchIsEmpty(v)) continue;
+        var s = (Object.prototype.toString.call(v) === '[object Array]') ? v.join(',') : String(v);
+        if (!s) continue;
+        parts.push(o + '=' + s);
+    }
+    return parts.join('&');
+}
+
+function execute_search() {
+    searchjson.keywords = hsearchNormalizeKeywords($('#searchval').val());
+    /* 回写到输入框，让用户看到实际生效的形式 */
+    if ($('#searchval').val() !== searchjson.keywords) $('#searchval').val(searchjson.keywords);
+    hsearchReadPanel();
+
+    var qs = hsearchBuildQueryString();
+    if (!qs) {
+        showmessage(i18n['need_condition'], 'error', 2500, 1);
         return false;
     }
-    //分割请求字符串
-    var searcharr = searchval.split('&');
 
-    //遍历请求数组
-    for (var o in searcharr) {
+    hsearchClosePanel();
+    hsearch.lastQuery = qs;
+    hsearch.lastApplied = true;
 
-        var searchval = searcharr[o].split('=');
-        if ($.inArray(searchval[0], searchjsonarr) != -1) {
+    /* 记住进入搜索前的目录，供「取消」回退 */
+    if (location.hash && location.hash.indexOf('searchFile') < 0) hsearch.prevHash = location.hash;
 
-            searchjson[searchval[0]] = unique(searchval[1].split(','));
+    location.hash = '#searchFile&sid=search&searchtype=' + encodeURIComponent(qs);
 
-        } else {
+    /* hash 已经变了，这里立刻重画一次，进入搜索态的外观不用等事件回调 */
+    hsearchRenderChips();
+    return false;
+}
 
-            searchjson[searchval[0]] = searchval[1];
+/* ---------- 重置 ---------- */
+function resetting_condition() {
+    searchjson = {
+        'after': 0, 'before': 0, 'owner': 0, 'type': 0, 'position': [],
+        'keywords': '', 'uid': 0, 'fid': [], 'flag': [], 'flagval': []
+    };
+    window.searchjson = searchjson;
+    hsearch.ownerNames = '';
+    hsearch.lastQuery = '';
+    hsearch.lastApplied = false;
 
+    $('#searchval').val('');
+    $('#hsearchExt').val('').hide();
+    $('#selectStart, #selectEnd').val('');
+    $('#hsearchType, #hsearchPos, #hsearchOwner, #hsearchDate').val('');
+    $('#hsearchRange').hide();
+    $('#hsearchFlagStar, #hsearchFlagDel').prop('checked', false);
+    if ($('#id_label_multiples').data('select2')) {
+        $('#id_label_multiples').val(null).trigger('change');
+    }
+    hsearchPersonShow(false);
+    hsearchRenderChips();
+}
+
+/* ---------- 从地址栏还原 ---------- */
+function hsearchHashQuery() {
+    var h = location.hash || '';
+    if (h.indexOf('searchFile') < 0) return '';
+    var m = h.match(/[?&]searchtype=([\s\S]*)$/);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+
+function hsearchSyncFromHash() {
+    var qs = hsearchHashQuery();
+    if (!qs) return false;
+    if (qs === hsearch.lastQuery && hsearch.lastApplied) return false;
+    setSearchval(qs);
+    return true;
+}
+
+function setSearchval(searchval) {
+    var str = String(searchval || '');
+    if (str === hsearch.lastQuery && hsearch.lastApplied) return false;
+    hsearch.lastQuery = str;
+    hsearch.lastApplied = true;
+
+    if (!str || $.trim(str) === '') {
+        resetting_condition();
+        return false;
+    }
+
+    searchjson.position = [];
+    searchjson.fid = [];
+    searchjson.flag = [];
+    searchjson.flagval = [];
+    searchjson.owner = '';
+
+    var keys = ['position', 'fid', 'flagval', 'uid'];
+    var arr = str.split('&');
+    for (var i = 0; i < arr.length; i++) {
+        if (!arr[i]) continue;
+        var kv = arr[i].split('=');
+        var k = kv[0];
+        var v = kv.length > 1 ? decodeURIComponent(kv.slice(1).join('=')) : '';
+        if ($.inArray(k, keys) > -1) searchjson[k] = unique(v.split(','));
+        else searchjson[k] = v;
+    }
+
+    var kw = searchjson.keywords;
+    $('#searchval').val((kw && kw !== '0') ? kw : '');
+
+    var uids = hsearchToStrArr(searchjson.uid);
+    var numIds = [], nameIds = [];
+    for (var u = 0; u < uids.length; u++) {
+        if (/^\d+$/.test(uids[u]) || uids[u] === 'self' || uids[u] === 'noself') numIds.push(uids[u]);
+        else nameIds.push(uids[u]);
+    }
+    searchjson.uid = numIds.length ? numIds.join(',') : 0;
+    hsearch.ownerNames = nameIds.join(',');
+
+    hsearchSyncPanel();
+    hsearchRenderChips();
+
+    /* 位置名、人员名需要后端补全（后端从查询参数取值，所以参数拼在 url 上） */
+    var fids = hsearchToStrArr(searchjson.fid);
+    var url = _explorer.appUrl + '&op=searchFile&do=getsearchval';
+    var uidStr = String(searchjson.uid || '');
+    var needUser = /^\d+(,\d+)*$/.test(uidStr);
+    if (needUser) url += '&uid=' + uidStr;
+    if (fids.length) url += '&fid=' + encodeURIComponent(fids.join(','));
+    if (!needUser && !fids.length) return false;
+
+    $.post(url, {}, function (data) {
+        if (data.folder && data.folder.length) {
+            searchjson.position = [];
+            for (var i = 0; i < data.folder.length; i++) {
+                var pname = data.folder[i];
+                var fv = String(fids[i] || fids[0] || '');
+                searchjson.position.push(pname);
+                if (fv && $('#hsearchPos option[value="' + fv + '"]').length === 0) {
+                    $('#hsearchPos').append('<option value="' + fv + '"></option>');
+                }
+                if (fv) $('#hsearchPos option[value="' + fv + '"]').text(pname);
+            }
+            if (fids.length) $('#hsearchPos').val(String(fids[0]));
+        }
+        if (data.user) {
+            var names = [];
+            hsearch.ownerNames = '';
+            $('#id_label_multiples').val(null).trigger('change');
+            for (var id in data.user) {
+                if (!data.user.hasOwnProperty(id)) continue;
+                names.push(data.user[id]);
+                $('#id_label_multiples').append('<option selected value="' + id + '">' + data.user[id] + '</option>');
+            }
+            hsearch.ownerNames = names.join(',');
+            $('#id_label_multiples').trigger('change');
+        }
+        hsearchRenderChips();
+    }, 'json');
+    return false;
+}
+
+/* 最近搜索：首次打开输入条面板时才向服务端拉一次，首屏不请求 */
+function hsearchLoadRecent() {
+    if (hsearch.recentLoaded || hsearch.recentLoading) return;
+    hsearch.recentLoading = true;
+    $.post(MOD_URL + '&op=search_condition&do=getrecentsearch', {}, function (data) {
+        hsearch.recentLoading = false;
+        /* 本地刚写过就不覆盖，避免把新提交的那条盖掉 */
+        if (data && data.items && !hsearch.recentDirty) {
+            hsearch.recent = data.items;
+        }
+        /* 服务端没有记录时退回本地缓存，别让已存的搜索凭空消失 */
+        if (!hsearch.recent.length) {
+            try {
+                var cached = JSON.parse(window.localStorage.getItem(hsearch.recentKey) || '[]');
+                if (cached && cached.length) hsearch.recent = cached;
+            } catch (e2) { }
+        }
+        hsearch.recentLoaded = true;
+        /* 数据回来时面板可能已经开着，重画一次 */
+        if (hsearch.panel === 'suggest') hsearchRenderRecent();
+    }, 'json');
+}
+
+function hsearchGetRecent() {
+    if (hsearch.recentLoaded) return hsearch.recent;
+    var raw = window.localStorage.getItem(hsearch.recentKey);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Object.prototype.toString.call(arr) === '[object Array]' ? arr : [];
+}
+
+/* mode=merge：前端只提交本次一条，服务端读取旧记录后合并；
+   mode=replace：删除一条或清空时整表覆盖。 */
+function hsearchSaveRecent(arr, mode, postList) {
+    mode = mode || 'replace';
+    hsearch.recent = arr;
+    hsearch.recentLoaded = true;
+    hsearch.recentDirty = (mode !== 'replace');
+    try { window.localStorage.setItem(hsearch.recentKey, JSON.stringify(arr)); } catch (e) {}
+    $.post(MOD_URL + '&op=search_condition&do=saverecentsearch&mode=' + mode,
+        { 'items': JSON.stringify(postList || arr) },
+        function (data) {
+            if (data && data.items) {
+                hsearch.recent = data.items;
+                try { window.localStorage.setItem(hsearch.recentKey, JSON.stringify(data.items)); } catch (e) {}
+                if (hsearch.panel === 'suggest') hsearchRenderRecent();
+            }
+        }, 'json');
+}
+
+function hsearchAddRecent(cond) {
+    if (!cond || !cond.s) return;
+    var arr = hsearchGetRecent();
+    var out = [cond];
+    for (var i = 0; i < arr.length && out.length < hsearch.recentMax; i++) {
+        if (arr[i].s !== cond.s) out.push(arr[i]);
+    }
+    hsearchSaveRecent(out, 'merge', [cond]);
+}
+
+/* 取 qs 里某个键的值，qs 形如 keywords=日报&type=excel */
+function hsearchQueryValue(qs, key) {
+    var arr = String(qs || '').split('&');
+    for (var i = 0; i < arr.length; i++) {
+        var kv = arr[i].split('=');
+        if (kv[0] !== key) continue;
+        var v = kv.slice(1).join('=');
+        try { return decodeURIComponent(v); } catch (e) { return v; }
+    }
+    return '';
+}
+
+/* 相对时间戳（-7、1 这类）翻成「今天 / 最近 7 天」，其余原样 */
+function hsearchRecentDateWord(v) {
+    var num = getRecentNum(v);
+    if (num === 1) return i18n['today'];
+    if (num === -1) return i18n['yesterday'];
+    if (num === -7) return i18n['last7'];
+    if (num === -30) return i18n['last30'];
+    if (num === -90) return i18n['last90'];
+    return v;
+}
+
+function hsearchLabelFromQuery(qs) {
+    var parts = [];
+
+    var kw = hsearchQueryValue(qs, 'keywords');
+    if (kw) parts.push(kw);
+
+    var type = hsearchQueryValue(qs, 'type');
+    if (type) parts.push(hsearchTypeLabel(type));
+
+    var uid = hsearchQueryValue(qs, 'uid');
+    if (uid === 'self') parts.push(i18n['mine']);
+    else if (uid === 'noself') parts.push(i18n['notmine']);
+    else if (uid) parts.push(i18n['person']);
+
+    var fid = hsearchQueryValue(qs, 'fid');
+    if (fid) {
+        var fids = fid.split(','), names = [];
+        for (var i = 0; i < fids.length; i++) {
+            var t = $.trim($('#hsearchPos option[value="' + fids[i] + '"]').text());
+            names.push(t || i18n['position']);
+        }
+        parts.push(names.join('/'));
+    }
+
+    var flag = hsearchQueryValue(qs, 'flagval');
+    if (flag) {
+        var fa = flag.split(',');
+        for (var j = 0; j < fa.length; j++) {
+            if (fa[j] === 'isstarred') parts.push(i18n['starred']);
+            else if (fa[j] === 'isdelete') parts.push(i18n['recycle']);
         }
     }
-    //如果flag有值转换flag值
-    for (var o in searchjson['flagval']) {
-        if (searchjson['flagval'][o] == 'isdelete') {
-            searchjson['flag'].push('在回收站');
-        }
-        if (searchjson['flagval'][o] == 'isstarred') {
-            searchjson['flag'].push('已收藏');
-        }
+
+    var after = hsearchQueryValue(qs, 'after');
+    var before = hsearchQueryValue(qs, 'before');
+    if (after && before) parts.push(hsearchRecentDateWord(after) + ' ~ ' + hsearchRecentDateWord(before));
+    else if (after) parts.push(hsearchRecentDateWord(after));
+    else if (before) parts.push('~ ' + hsearchRecentDateWord(before));
+
+    return parts.join(' · ');
+}
+
+function hsearchSaveRecentByHash(hash) {
+    if (!hash || hash.indexOf('searchFile') < 0) return;
+    var m = hash.match(/[?&]searchtype=([\s\S]*)$/);
+    if (!m) return;
+    var qs;
+    try { qs = decodeURIComponent(m[1]); } catch (e) { qs = m[1]; }
+    if (!qs) return;
+    var kw = hsearchQueryValue(qs, 'keywords');
+    hsearchAddRecent({ s: qs, q: kw, label: hsearchLabelFromQuery(qs) || qs });
+}
+
+function hsearchRenderRecent() {
+    var recentBox = $('#hsearchRecent');
+    var arr = hsearchGetRecent();
+    hsearch.activeIndex = -1;
+
+    if (!arr.length) {
+        recentBox.html('<div class="hsearch-empty text-muted">' +
+            '<p>' + i18n['no_recent'] + '</p></div>');
+        $('#hsearchClearRecent').hide();
+        return;
     }
-    //匹配uid值，如果为数字需要请求得到用户名
-    var numpre = /\d+/;
-    for (var o in searchjson['uid']) {
+    $('#hsearchClearRecent').show();
 
-        if (!numpre.test(searchjson['uid'])) {
-
-            searchjson['owner'] += searchjson['uid'][o] + ',';
-
-            searchjson['uid'].splice(o, 1);
-        }
+    var html = '';
+    for (var i = 0; i < arr.length; i++) {
+        html += '<span class="hsearch-recent-item dcolor" data-index="' + i + '" data-s="' + $('<i>').text(arr[i].s).html() + '">' +
+            '<i class="mdi mdi-history text-muted"></i>' +
+            '<span>' + $('<i>').text(arr[i].label || arr[i].q).html() + '</span>' +
+            '<i class="mdi mdi-close hsearch-recent-x" title="' + i18n['clear'] + '"></i></span>';
     }
-    var searchSubmitCondition = {'uid': 0, 'fid': 0};
+    recentBox.html(html);
+}
 
-    for (var o in searchSubmitCondition) {
-        if (searchjson[o]) {
-            searchSubmitCondition[o] = searchjson[o];
-        }
+/* ---------- 面板控制 ---------- */
+function hsearchInSearchState() {
+    return /#searchFile/.test(location.hash || '');
+}
+
+function hsearchOpenPanel(which) {
+    hsearch.panel = which;
+    $('#hsearchSuggest').toggleClass('is-open', which === 'suggest');
+    $('#hsearchFilter').toggleClass('is-open', which === 'filter');
+    $('#hsearchField').addClass('is-open');
+    $('#hsearchFilterBtn').attr('aria-expanded', which === 'filter' ? 'true' : 'false');
+    if (which === 'suggest') {
+        /* 先用本地缓存的最近搜索画一版，再向服务端拉最新的 */
+        hsearchLoadRecent();
+        hsearchRenderRecent();
     }
-    //获取用户和文件夹名
-    $.post(_explorer.appUrl + '&op=searchFile&do=getsearchval', searchSubmitCondition, function (data) {
-        if (data['folder']) {
-            for (var o in data['folder']) {
-                searchjson['position'].push(data['folder'][o]);
+    /* 位置下拉只在第一次打开筛选面板时拉取 */
+    if (which === 'filter') hsearchLoadPositions();
+}
+
+/* 位置下拉数据：懒加载，加载一次即可 */
+function hsearchLoadPositions() {
+    if (hsearch.posLoaded || hsearch.posLoading) return;
+    hsearch.posLoading = true;
+    $.post(MOD_URL + '&op=search_condition&requestfile=1', {}, function (data) {
+        hsearch.posLoading = false;
+        hsearch.posLoaded = true;
+        var html = '<option value="">' + i18n['unlimited'] + '</option>';
+        if (data && data.length) {
+            for (var i = 0; i < data.length; i++) {
+                html += '<option value="' + data[i].pfid + '">' + $('<i>').text(data[i].pname).html() + '</option>';
             }
         }
-        if (data['user']) {
-            searchjson.userselect = [];
-            for (var o in data['user']) {
-                searchjson['owner'] += data['user'][o] + ',';
-                searchjson.userselect.push({'id':o,'text':data['user'][o]});
-            }
-            searchjson['owner'] = searchjson['owner'].substr(0, searchjson['owner'].length - 1);
+        $('#hsearchPos').html(html);
+        /* 数据回来后再按当前条件把位置补上 */
+        hsearchSyncPanel();
+    }, 'json');
+}
+
+function hsearchClosePanel() {
+    hsearch.panel = null;
+    hsearch.activeIndex = -1;
+    $('#hsearchSuggest, #hsearchFilter').removeClass('is-open');
+    $('#hsearchField').removeClass('is-open');
+    $('#hsearchFilterBtn').attr('aria-expanded', 'false');
+    if($('.header-mask-modal')) {
+        $('.header-mask-modal').click();
+    }
+}
+
+function dropdown_off() {
+    $(document).off('mousedown.hsearch').on('mousedown.hsearch', function (e) {
+        if ($(e.target).closest('#hsearch').length < 1 &&
+            $(e.target).closest('.datepicker,.select2-container').length < 1) {
+            hsearchClosePanel();
         }
-        //设置搜索框值
-        setSearchCondition();
-    }, 'json').fail(function (jqXHR, textStatus, errorThrown) {
-        showmessage(__lang.do_failed, 'error', 3000, 1);
+    });
+}
+
+/* ---------- 初始化 ---------- */
+$(function () {
+    $('.input-daterange').datepicker({
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+        todayHighlight: true,
+        clearBtn: true,
+        language: 'zh_CN',
+        todayBtn: "linked",
+        calendarWeeks: true
     });
 
-}
-function unique(arr) {
-    var res = [];
-    var json = {};
-    for (var i = 0; i < arr.length; i++) {
-        if (!json[arr[i]]) {
-            res.push(arr[i]);
-            json[arr[i]] = 1;
+    /* 特定的人 */
+    $('#id_label_multiples').select2({
+        placeholder: i18n['person'],
+        separator: ",",
+        multiple: true,
+        width: '100%',
+        ajax: {
+            url: MOD_URL + '&op=search_condition&do=getuser',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return { q: params.term, page: params.page || 1 };
+            },
+            processResults: function (data, page) {
+                var more = ((page || 1) * 30) < data.total_count;
+                return { results: data.items, pagination: { more: more } };
+            }
         }
-    }
-    return res;
-}
-//搜索页面js结束
+    }).on('change', function () {
+        var names = [];
+        var sel = $(this).select2('data');
+        for (var i = 0; i < sel.length; i++) names.push(sel[i].text);
+        hsearch.ownerNames = names.join(',');
+        hsearchReadPanel();
+        hsearchRenderChips();
+    });
+    hsearchPersonShow(false);
+
+    $('#hsearchField').on('mousedown', function (e) {
+        if ($(e.target).closest('button').length) return;
+        hsearch.openOnFocus = true;
+        if (hsearch.panel !== 'suggest') hsearchOpenPanel('suggest');
+        $('#searchval').trigger('focus');
+    });
+
+    $('#searchval').on('focus', function () {
+        if (!hsearch.openOnFocus) {
+            $('#hsearchField').addClass('is-open');
+            return;
+        }
+        hsearch.openOnFocus = false;
+        $('#hsearchField').addClass('is-open');
+        if (hsearch.panel !== 'filter') hsearchOpenPanel('suggest');
+    });
+
+    $('#searchval').on('input', function () {
+        hsearchRenderChips();
+        if (hsearch.panel === 'suggest') hsearchRenderRecent();
+    });
+
+    $('#searchval').on('keydown', function (e) {
+        var items = $('#hsearchRecent .hsearch-recent-item');
+        if (e.which === 13) {
+            e.preventDefault();
+            if (hsearch.activeIndex > -1 && items.eq(hsearch.activeIndex).length) items.eq(hsearch.activeIndex).trigger('click');
+            else execute_search();
+            return;
+        }
+        if (e.which === 27) { hsearchClosePanel(); $(this).blur(); return; }
+        if (e.which === 40 || e.which === 38) {
+            if (!items.length && e.which === 40 && hsearch.panel !== 'suggest') {
+                hsearchOpenPanel('suggest');
+                items = $('#hsearchRecent .hsearch-recent-item');
+            }
+            if (!items.length) return;
+            e.preventDefault();
+            hsearch.activeIndex += (e.which === 40 ? 1 : -1);
+            if (hsearch.activeIndex < 0) hsearch.activeIndex = items.length - 1;
+            if (hsearch.activeIndex >= items.length) hsearch.activeIndex = 0;
+            items.removeClass('is-active');
+            items.eq(hsearch.activeIndex).addClass('is-active');
+        }
+    });
+
+    /* 清除搜索 */
+    $('#emptysearchcondition').on('click', function (e) {
+        e.stopPropagation();
+        if (hsearchInSearchState()) {
+            hsearchCancelSearch();
+            return;
+        }
+        resetting_condition();
+        var recentNode = $('.document-data[data-hash="recent"]');
+        if (recentNode.length) recentNode.trigger('click');
+        hsearch.openOnFocus = true;
+        $('#searchval').trigger('focus');
+    });
+
+    /* 筛选按钮 */
+    $('#hsearchFilterBtn').on('click', function (e) {
+        e.stopPropagation();
+        if (hsearch.panel === 'filter') {
+            hsearchClosePanel();
+        } else {
+            hsearchSyncPanel();
+            hsearchOpenPanel('filter');
+        }
+    });
+
+    /* 面板控件 */
+    $('#hsearchType').on('change', function () {
+        var isExt = $(this).val() === '__ext';
+        $('#hsearchExt').toggle(isExt);
+        if (isExt) $('#hsearchExt').trigger('focus');
+        hsearchReadPanel();
+        hsearchRenderChips();
+    });
+    $('#hsearchExt').on('input change', function () {
+        hsearchReadPanel();
+        hsearchRenderChips();
+    });
+    $('#hsearchPos, #hsearchOwner, #hsearchFlagStar, #hsearchFlagDel').on('change', function () {
+        if (this.id === 'hsearchOwner') {
+            hsearchPersonShow($(this).val() === '__person');
+        }
+        hsearchReadPanel();
+        hsearchRenderChips();
+    });
+    $('#hsearchDate').on('change', function () {
+        var custom = $(this).val() === 'custom';
+        $('#hsearchRange').toggle(custom);
+        if (custom && !$('#selectStart').val() && !$('#selectEnd').val()) {
+            $('#selectStart').val(getRecentDate(-7));
+            $('#selectEnd').val(getRecentDate(0));
+        }
+        hsearchReadPanel();
+        hsearchRenderChips();
+    });
+    $('#selectStart, #selectEnd').on('changeDate change', function () {
+        searchjson.after = $.trim($('#selectStart').val() || '') || 0;
+        var endVal = $.trim($('#selectEnd').val() || '');
+        searchjson.before = endVal ? hsearchDateAdd(endVal, 1) : 0;
+        hsearchRenderChips();
+    });
+
+    /* 最近搜索 */
+    $('#hsearchRecent').on('click', '.hsearch-recent-item', function (e) {
+        if ($(e.target).hasClass('hsearch-recent-x')) {
+            e.stopPropagation();
+            var arr = hsearchGetRecent().slice(0);
+            arr.splice(parseInt($(this).attr('data-index'), 10), 1);
+            hsearchSaveRecent(arr);
+            hsearchRenderRecent();
+            return;
+        }
+        hsearchClosePanel();
+        location.hash = '#searchFile&sid=search&searchtype=' + encodeURIComponent($(this).attr('data-s'));
+    });
+
+    $('#hsearchClearRecent').on('click', function (e) {
+        e.stopPropagation();
+        hsearchSaveRecent([]);
+        hsearchRenderRecent();
+    });
+
+    /* 面板底部 */
+    $('#hsearchApply').on('click', function () { execute_search(); });
+    $('#hsearchCancel').on('click', function () { hsearchClosePanel(); });
+    $('#hsearchResetAll').on('click', function (e) {
+        e.stopPropagation();
+        var kw = $('#searchval').val();
+        resetting_condition();
+        $('#searchval').val(kw);
+        hsearchRenderChips();
+        hsearchOpenPanel('filter');
+    });
+
+    $(document).on('keydown.hsearch', function (e) {
+        if (e.which !== 191 || e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        e.preventDefault();
+        hsearch.openOnFocus = true;
+        $('#searchval').trigger('focus');
+    });
+
+    dropdown_off();
+    hsearchRenderChips();
+    hsearch.curHash = location.hash || '';
+    hsearchSyncFromHash();
+
+    $(window).on('hashchange.hsearch', function () {
+        var now = location.hash || '';
+        var changed = now !== hsearch.curHash;
+        hsearch.curHash = now;
+        /* 视图切换了，浮层一律收起，避免切回来还挂在下面 */
+        hsearchClosePanel();
+        hsearch.openOnFocus = false;
+        hsearchSyncFromHash();
+        /* 同一个搜索重复点按钮不会产生 hashchange，所以也不会重复写入最近搜索 */
+        if (changed) hsearchSaveRecentByHash(now);
+    });
+});

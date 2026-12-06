@@ -62,12 +62,24 @@ if (isset($_GET['requestfile']) && $_GET['requestfile']) {
     }
     exit(json_encode(['items' => $items]));
 } elseif ($_GET['do'] == 'saverecentsearch') {
-    //最近搜索：整表覆盖写回，去重并只保留 10 条
+    //最近搜索：mode=merge 时先读已存记录再合并（前端只提交本次一条），mode=replace 时整表覆盖
     if (!$uid) exit(json_encode(['error' => 'nologin', 'items' => []]));
+    $mode = (isset($_GET['mode']) && $_GET['mode'] === 'replace') ? 'replace' : 'merge';
     $arr = json_decode(isset($_GET['items']) ? $_GET['items'] : '', true);
     if (!is_array($arr)) $arr = [];
+
+    $alive = [];
+    if ($mode === 'merge') {
+        $val = C::t('user_setting')->fetch_by_skey('recent_search', $uid);
+        if ($val) {
+            $old = dunserialize($val);
+            if (is_array($old)) $alive = $old;
+        }
+    }
+
+    //新提交的排前面，已存记录补在后面，同一条条件只留一份
     $out = $seen = [];
-    foreach ($arr as $one) {
+    foreach (array_merge($arr, $alive) as $one) {
         if (!is_array($one) || empty($one['s'])) continue;
         $s = trim((string)$one['s']);
         if ($s === '' || isset($seen[$s])) continue;
@@ -76,12 +88,12 @@ if (isset($_GET['requestfile']) && $_GET['requestfile']) {
             's' => mb_substr($s, 0, 500),
             'q' => isset($one['q']) ? mb_substr((string)$one['q'], 0, 100) : '',
             'label' => isset($one['label']) ? mb_substr((string)$one['label'], 0, 100) : '',
-            'at' => time(),
+            'at' => !empty($one['at']) ? intval($one['at']) : time(),
         ];
         if (count($out) >= 10) break;
     }
     C::t('user_setting')->update_by_skey('recent_search', serialize($out), $uid);
-    exit(json_encode(['items' => $out]));
+    exit(json_encode(['items' => $out, 'mode' => $mode]));
 } elseif ($_GET['do'] == 'getuser') {
     $term = trim($_GET['q']);
     $page = empty($_GET['page']) ? 1 : intval($_GET['page']);

@@ -1,164 +1,160 @@
-<div class="resSearch">
-    <div class="input-search">
-        <i class="input-search-icon mdi mdi-magnify" aria-hidden="true"></i>
-        <input type="text" class="form-control search  form-search" name="filetype" value="" placeholder="{lang search}" id="searchval">
-        <ul class="dropdown-height dropdown-menu less_searchcondition">
-            <li>
-                <a class="dropdown-item" href="javascript:;" data-val="document">{lang type_attach}</a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="javascript:;" data-val="excel">{lang spreadsheet}</a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="javascript:;" data-val="ppt">{lang power_point}</a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="javascript:;" data-val="image">{lang pictures}</a>
-            </li>
-            <li role="separator" class="dropdown-divider"></li>
-            <li class="dropdown">
-                <a class="dropdown-item" href="javascript:;">{lang search_more_tools}</a>
-            </li>
-        </ul>
-        <span aria-hidden="true" id="emptysearchcondition" class="header-closebutton hide">×</span>
-        <button type="button" class="input-search-drop mdi mdi-menu-down input-search-width"></button>
-        <div class="dropdown-width dtheme" id="dropdown-width">
-            <div class="p-2">                	
-                <div class="dropdown-type row mb-3 clearfix" data-type="type">
-                    <label class="col-sm-2">{lang type}</label>
-                    <div class="col-sm-10 position-relative">
-                        <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown"><span class="anytime">{lang unlimited}</span></button>
-                        <input type="hidden" name="moresearch_filetype" value=""/>
-                        <ul class="dropdown-menu search_type" aria-labelledby="dropdownMenu1">
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="all">{lang unlimited}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="image">{lang pictures}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="pdf">PDF</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="document">{lang type_attach}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="excel">{lang spreadsheet}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="ppt">{lang power_point}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="video">{lang type_video}</a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:;" data-val="folder">{lang typename_folder}</a>
-                            </li>
-                        </ul>
-                    </div> 
-                    <button type="button" class="close btn-close" aria-label="Close" style="position:absolute;right:10px;"></button>
+<div class="hsearch" id="hsearch">
+    <div class="hsearch-field" id="hsearchField">
+        <span class="hsearch-icon" aria-hidden="true"><i class="mdi mdi-magnify"></i></span>
+
+        <input type="text" class="hsearch-input" id="searchval" name="keywords" value="" autocomplete="off"
+               spellcheck="false" title="{lang hsearch_need_condition}"
+               placeholder="{lang hsearch_need_condition}">
+
+        <button type="button" class="hsearch-clear" id="emptysearchcondition" title="{lang clear}">
+            <i class="mdi mdi-close hsearch-i-clear"></i>
+        </button>
+
+        <span class="hsearch-sep"></span>
+
+        <button type="button" class="hsearch-filter" id="hsearchFilterBtn" aria-haspopup="true" aria-expanded="false">
+            <i class="mdi mdi-filter-variant"></i>
+            <span class="hsearch-filter-text">{lang filtrate}</span>
+            <span class="hsearch-count" id="hsearchCount">0</span>
+        </button>
+    </div>
+
+    <!-- 聚焦面板：最近搜索 -->
+    <div class="hsearch-panel hsearch-panel--suggest dtheme" id="hsearchSuggest">
+        <div class="hsearch-body">
+            <div class="hsearch-block" id="hsearchRecentBlock">
+                <div class="hsearch-block-head text-muted">
+                    <span>{lang hsearch_recent_search}</span>
+                    <button type="button" class="hsearch-link dcolor" id="hsearchClearRecent">{lang clear}</button>
                 </div>
-                
-                <div class="dropdown-type row mb-3 clearfix" data-type="owner">
-                    <label class="col-sm-2">{lang creator}</label>
-                    <div class="col-sm-10 position-relative">
-                    <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle mb-1" data-toggle="dropdown"><span class="anytime">{lang unlimited}</span></button>
-                    <input type="hidden" name="moresearch_user" value=""/>
-                    <ul class="dropdown-menu searchowner" aria-labelledby="dropdownMenu1">
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="all">{lang unlimited}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="self">{lang mine}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="noself">{lang not_mine}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="user">{lang particular_person}</a>
-                        </li>
-                    </ul>
-                    <div class="typeowner ">
-                        <select class="form-control name_emile" id="id_label_multiples" multiple="multiple">
-                        </select>
-                    </div> 
-                    </div>
-                </div>
-                <div class="dropdown-type row mb-3 clearfix" data-type="badge" data-fill="false">
-                    <label class="col-sm-2">{lang file_flags}</label>
-                    <div class="col-sm-10 header-seaech-checkbox">
-                        <div class="form-check form-check-inline">
-                            <input type="checkbox" class="form-check-input" name="flag[]" value="isdelete" id="isdelete">
-                            <label class="form-check-label" for="isdelete">{lang in_recycle_bin}</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input type="checkbox" class="form-check-input" name="flag[]" value="isstarred" id="isstarred">
-                            <label class="form-check-label" for="isstarred">{lang already_collected}</label>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="dropdown-type row mb-3 clearfix" data-type="position" id="positionsearch" data-fill="false">
-                    <label class="col-sm-2">{lang position}</label>
-                    <div class="col-sm-10 header-seaech-checkbox" id="header-seaech-checkbox">
-                    </div>
-                </div>
-                
-                <div class="border-bottom mb-3"></div>
-                <div class="dropdown-type row mb-3 clearfix" data-type="date">
-                    <label class="col-sm-2">{lang edit_date}</label>
-                    <div class="col-sm-10 position-relative">
-                    <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle mb-1" data-toggle="dropdown"><span class="anytime">{lang any_time}</span></button>
-                    <input type="hidden" name="moresearch_daterange" value=""/>
-                    <ul class="dropdown-menu searchdate" aria-labelledby="dropdownMenu1">
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="all">{lang any_time}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="1">{lang today}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="-1">{lang ytoday}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="-7">{lang past_seven_days}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;"  data-val="-30">{lang recent_thirty_days}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="-90">{lang past_ninty_days}</a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="javascript:;" data-val="datetime">{lang custom}</a>
-                        </li>
-                    </ul>
-                    <div class="typexdate">
-                        <div class="input-daterange input-group">
-                            <label class="input-group-text" for="selectDate">{lang to}</label>
-                            <input type="text" id="selectStart" class="form-control" placeholder="{lang start_time}" name="startdate">
-                            <label class="input-group-text" for="selectDate1">{lang to_date}</label>
-                            <input type="text" id="selectEnd" class="form-control" placeholder="{lang finish_time}" name="enddate">
-                        </div>
-                    </div>
-                    </div>
-                </div>
-                <div class="row mb-3 clearfix" data-type="name">
-                    <label class="col-sm-2" for="resourcesname">{lang keywords}</label>
-                    <div class="col-sm-10">
-                        <input class="form-control" type="text" value="" id="resourcesname" name="filename" placeholder="{lang enter_keywords_match_file}" searchname/>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-w-xs btn-primary" id="conditionSearchFile">{lang search}</button>
-                    <button type="button" class="btn btn-w-xs btn-outline-primary resetting">{lang reset}</button>
+                <div class="hsearch-recent" id="hsearchRecent"></div>
+            </div>
+        </div>
+        <div class="hsearch-foot dtheme text-muted">
+            <span><span class="hsearch-kbd">↑</span><span class="hsearch-kbd">↓</span> <span class="hsearch-kbd">Enter</span> {lang search}</span>
+            <span><span class="hsearch-kbd">Esc</span></span>
+        </div>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="hsearch-panel hsearch-panel--filter dtheme" id="hsearchFilter">
+        <div class="hsearch-fp-head">
+            <span class="text-body">{lang hsearch_advanced_filter}</span>
+            <button type="button" class="hsearch-link dcolor" id="hsearchResetAll">{lang all_clear}</button>
+        </div>
+        <div class="hsearch-body" id="hsearchFilterBody">
+
+            <div class="hsearch-row">
+                <label class="hsearch-label dcolor" for="hsearchType">{lang type}</label>
+                <div class="hsearch-ctrl">
+                    <select class="form-select" id="hsearchType">
+                        <option value="">{lang unlimited}</option>
+                        <option value="image">{lang pictures}</option>
+                        <option value="pdf">PDF</option>
+                        <option value="document">{lang type_attach}</option>
+                        <option value="excel">{lang spreadsheet}</option>
+                        <option value="ppt">{lang power_point}</option>
+                        <option value="video">{lang type_video}</option>
+                        <option value="folder">{lang typename_folder}</option>
+                        <option value="__ext">{lang hsearch_custom_ext}</option>
+                    </select>
+                    <input type="text" class="form-control hsearch-ext" id="hsearchExt" value="" placeholder="{lang hsearch_ext_placeholder}" style="display:none;">
                 </div>
             </div>
+
+            <div class="hsearch-row">
+                <label class="hsearch-label dcolor" for="hsearchPos">{lang position}</label>
+                <div class="hsearch-ctrl">
+                    <select class="form-select" id="hsearchPos">
+                        <option value="">{lang unlimited}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hsearch-row">
+                <label class="hsearch-label dcolor" for="hsearchOwner">{lang creator}</label>
+                <div class="hsearch-ctrl">
+                    <select class="form-select" id="hsearchOwner">
+                        <option value="">{lang unlimited}</option>
+                        <option value="self">{lang mine}</option>
+                        <option value="noself">{lang not_mine}</option>
+                        <option value="__person">{lang particular_person}</option>
+                    </select>
+                    <select class="hsearch-person" id="id_label_multiples" multiple="multiple" style="display:none;"></select>
+                </div>
+            </div>
+
+            <div class="hsearch-row">
+                <label class="hsearch-label dcolor" for="hsearchDate">{lang edit_date}</label>
+                <div class="hsearch-ctrl">
+                    <select class="form-select" id="hsearchDate">
+                        <option value="">{lang unlimited}</option>
+                        <option value="1">{lang today}</option>
+                        <option value="-1">{lang ytoday}</option>
+                        <option value="-7">{lang past_seven_days}</option>
+                        <option value="-30">{lang recent_thirty_days}</option>
+                        <option value="-90">{lang past_ninty_days}</option>
+                        <option value="custom">{lang custom}</option>
+                    </select>
+                    <div class="hsearch-range input-daterange input-group" id="hsearchRange" style="display:none;">
+                        <label class="input-group-text" for="selectStart">{lang to}</label>
+                        <input type="text" id="selectStart" class="form-control" placeholder="{lang start_time}" name="startdate">
+                        <label class="input-group-text" for="selectEnd">{lang to_date}</label>
+                        <input type="text" id="selectEnd" class="form-control" placeholder="{lang finish_time}" name="enddate">
+                    </div>
+                </div>
+            </div>
+
+            <div class="hsearch-row">
+                <label class="hsearch-label dcolor">{lang file_flags}</label>
+                <div class="hsearch-ctrl hsearch-checks">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="hsearchFlagStar" value="isstarred">
+                        <label class="form-check-label dcolor" for="hsearchFlagStar">{lang already_collected}</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="hsearchFlagDel" value="isdelete">
+                        <label class="form-check-label dcolor" for="hsearchFlagDel">{lang in_recycle_bin}</label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="hsearch-fp-foot dtheme">
+            <span class="text-muted" id="hsearchFpTip"></span>
+            <span>
+                <button type="button" class="btn btn-outline-primary" id="hsearchCancel">{lang cancel}</button>
+                <button type="button" class="btn btn-primary" id="hsearchApply">{lang search}</button>
+            </span>
         </div>
     </div>
 </div>
+
 <script type="text/javascript">
-	$(function () {
-        $('[data-toggle="tooltip"]').tooltip()
-    })
+var i18n = {
+    recent_search      : "{lang hsearch_recent_search}",
+    clear              : "{lang clear}",
+    clear_all          : "{lang all_clear}",
+    unlimited          : "{lang unlimited}",
+    today              : "{lang today}",
+    yesterday          : "{lang ytoday}",
+    last7              : "{lang past_seven_days}",
+    last30             : "{lang recent_thirty_days}",
+    last90             : "{lang past_ninty_days}",
+    custom             : "{lang custom}",
+    mine               : "{lang mine}",
+    notmine            : "{lang not_mine}",
+    person             : "{lang particular_person}",
+    starred            : "{lang already_collected}",
+    recycle            : "{lang in_recycle_bin}",
+    image              : "{lang pictures}",
+    doc                : "{lang type_attach}",
+    excel              : "{lang spreadsheet}",
+    ppt                : "{lang power_point}",
+    video              : "{lang type_video}",
+    folder             : "{lang typename_folder}",
+    no_recent          : "{lang hsearch_no_recent}",
+    selected_count     : "{lang hsearch_selected_count}",
+    need_condition     : "{lang hsearch_need_condition}"
+};
 </script>

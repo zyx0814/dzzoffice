@@ -135,7 +135,7 @@ if ($do == 'filelist') {
     }
     //结束时间
     if (!empty($searcharr['before'])) {
-        $conditions['before'] = strtotime($_GET['before']);
+        $conditions['before'] = strtotime($searcharr['before']);
         $wheresql .= " and r.dateline < %d";
         $param[] = $conditions['before'];
     }
