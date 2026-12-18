@@ -405,7 +405,7 @@ img{max-width:100%}
 .popover-header .btn-close{width:2px;height:2px}
 .bs-popover-bottom .popover-header::before,.bs-popover-auto[data-popper-placement^=bottom] .popover-header::before{border-bottom-color:#fcfdfe}
 .popover-body{color:#495057}
-.dropdown-item,.dropdown-header,.dropdown-item-text{padding:8px 15px}
+.dropdown-item,.dropdown-header,.dropdown-item-text{padding:6px 10px}
 .dropleft .dropdown-toggle::before{vertical-align:1px}
 .dropdown-item.active,.dropdown-item:active{background-color:#007bff;background-color:var(--bs-primary)}
 .dropdown-divider,.divider{border-top-color:#ededee}
@@ -603,7 +603,7 @@ li.lyear-skin-li .form-check:first-child .form-check-input:checked+label::after{
 .bs-left-container-close .bs-left-container:not(:hover) .nav-item-has-subnav>.nav-subnav{display:none !important}
 .bs-left-container-close .sidebar-footer{visibility:hidden;opacity:0}
 .bs-left-container{-webkit-transition:width .3s ease-in-out;transition:width .3s ease-in-out}
-.bs-left-container-close .bs-left-container:hover{width:240px !important;width:var(--sidebar-width) !important}
+.bs-left-container-close .bs-left-container:hover{width:240px !important;width:var(--sidebar-width) !important;box-shadow: 0 12px 40px -8px rgba(16, 24, 40, .24);}
 .bs-left-container-close .bs-left-container:hover .nav-drawer>li>a{padding-right:24px;padding-left:52.99999px;padding-top:12px;padding-bottom:12px}
 .bs-left-container-close .bs-left-container:hover .nav-drawer>li>a span{display:block}
 .bs-left-container-close .bs-left-container:hover .nav-drawer .nav-item-has-subnav>a:after{content:'\F0142'}
