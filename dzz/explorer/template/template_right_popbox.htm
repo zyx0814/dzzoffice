@@ -1,4 +1,4 @@
-<ul class="right_popbox_header">
+<ul class="right_popbox_header p-1">
 	<li class="popbox_li numer_admin d-flex">
 		<div class="dropdown-item-text">
 			<i class="mdi mdi-account-tie text-danger"></i>
@@ -19,32 +19,22 @@
 		<ul class="right_popbox_header popbox-header-twomenu dropdown-menu">
 			<!--{if $group['type'] == 1}-->
 			<li class="popbox_li permedit" data-perm="2">
-				<a class="dropdown-item" href="javascript:;">
-				<span class="mdi mdi-check mdi-fit"></span>
+				<a class="dropdown-item <!--{if $userinfos['perm'] == 2}-->active<!--{/if}-->" href="javascript:;">
+				<span class="mdi mdi-crown-outline popbox-icon"></span>
 				<span class="popbox-text">{lang explorer_groupperm_creater}</span>
 				</a>
 			</li >
 			<!--{/if}-->
 			<li class="popbox_li permedit" data-perm="1">
-				<a class="dropdown-item" href="javascript:;">
-				<!--{if $userinfos['perm'] == 1}-->
-					<span class="mdi mdi-check mdi-fit mdi-color"></span>
-					<span class="popbox-text" style="color:#4c89fb;">{lang explorer_groupperm_manager}</span>
-				<!--{else}-->
-					<span class="mdi mdi-check mdi-fit"></span>
-					<span class="popbox-text" >{lang explorer_groupperm_manager}</span>
-				<!--{/if}-->
+				<a class="dropdown-item <!--{if $userinfos['perm'] == 1}-->active<!--{/if}-->" href="javascript:;">
+					<span class="mdi mdi-shield-account-outline popbox-icon"></span>
+					<span class="popbox-text">{lang explorer_groupperm_manager}</span>
 				</a>
 			</li>
 			<li class="popbox_li permedit" data-perm="0">
-				<a class="dropdown-item" href="javascript:;">
-					<!--{if $userinfos['perm'] == 0}-->
-					<span class="mdi mdi-check mdi-fit mdi-color"></span>
-					<span class="popbox-text" style="color:#4c89fb;">{lang explorer_groupperm_cooperative}</span>
-					<!--{else}-->
-					<span class="mdi mdi-check mdi-fit"></span>
-					<span class="popbox-text" >{lang explorer_groupperm_cooperative}</span>
-					<!--{/if}-->
+				<a class="dropdown-item <!--{if $userinfos['perm'] == 0}-->active<!--{/if}-->" href="javascript:;">
+					<span class="mdi mdi-account-multiple-outline popbox-icon"></span>
+					<span class="popbox-text">{lang explorer_groupperm_cooperative}</span>
 				</a>
 			</li>
 		</ul>
@@ -63,6 +53,7 @@
     jQuery(document).off('click.editgroupperm').on('click.editgroupperm','.popbox-header-twomenu .permedit',function(){
        var currentUid = '{$userinfos['uid']}';
        var obj = jQuery(this);
+	   var item = obj.find('.dropdown-item').first();
        var perm = obj.data('perm');
       if (perm == 2) {
          if(!confirm(__lang.confirm_change_creater)){
@@ -80,12 +71,9 @@
 				    var html = '{lang explorer_groupperm_cooperative}';
 				}
 				jQuery('.'+currentUid+'_delete .perm-name').html(html);
-                var dzzFit=obj.find('.mdi-fit');                 
-                dzzFit.addClass('mdi-color').closest('.popbox_li').siblings().find('.mdi-fit').removeClass('mdi-color');
-                if(dzzFit.hasClass('mdi-color')){
-                    obj.find('.popbox-text').css({'color':'#4c89fb'}).closest('.popbox_li').siblings().find('.popbox-text').css({'color':'#333'});
-                    obj.closest('.doperm').siblings('.numer_admin').find('.permgrouptextspan').text(text);
-                }
+                item.addClass('active');
+                obj.siblings('.permedit').find('.dropdown-item').removeClass('active');
+				obj.closest('.doperm').siblings('.numer_admin').find('.permgrouptextspan').text(text);
 				showmessage(data['success'],'success',3000,1);
 			} else if(data['msg']) {
 				showmessage(data['msg'], 'error', 3000, 1);

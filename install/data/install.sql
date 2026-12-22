@@ -380,7 +380,8 @@ CREATE TABLE `dzz_folder` (
   `isdelete` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否删除',
   `deldateline` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '删除时间',
   PRIMARY KEY (`fid`),
-  KEY `uid` (`uid`)
+  KEY `uid` (`uid`),
+  KEY `pfid` (`pfid`)
 ) ENGINE=InnoDB COMMENT='文件夹表';
 
 DROP TABLE IF EXISTS `dzz_folder_attr`;

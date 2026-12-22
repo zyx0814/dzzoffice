@@ -99,10 +99,10 @@ class table_folder_attr extends dzz_table {
         return DB::result_first("select svalue from %t where fid=%d and skey=%s", [$this->_table, $fid, $skey]);
     }
 
-    public function delete_by_field_fid($fid, $skeys) { //删除文件夹某项设置值
-        $skeys = (array)$skeys;
+    public function delete_by_field_fid($fid, $skey) { //删除文件夹某项设置值
+        $skey = (array)$skey;
         $i = 0;
-        foreach (DB::fetch_all("select id from %t where fid=%d and skeys IN (%n)", [$this->_table, $fid, $skeys]) as $value) {
+        foreach (DB::fetch_all("select id from %t where fid=%d and skey IN (%n)", [$this->_table, $fid, $skey]) as $value) {
             if (self::delete_by_id($value['id'])) $i++;
         }
         return $i;
@@ -111,7 +111,7 @@ class table_folder_attr extends dzz_table {
     public function delete_by_fid($fid) { //删除设置
         $fid = (array)$fid;
         $i = 0;
-        foreach (DB::fetch_all("select id from %t where fid=%d", [$this->_table, $fid]) as $value) {
+        foreach (DB::fetch_all("select id from %t where fid in(%n)", [$this->_table, $fid]) as $value) {
             if (self::delete_by_id($value['id'])) $i++;
         }
         return $i;

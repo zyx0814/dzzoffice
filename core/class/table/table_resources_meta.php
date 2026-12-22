@@ -118,7 +118,7 @@ class table_resources_meta extends dzz_table {
 
     public function delete_by_key($rid, $key) {
         $i = 0;
-        foreach (DB::fetch_all("select id from %t where rid=%s and `key`=%d", [$this->_table, $rid, $key]) as $value) {
+        foreach (DB::fetch_all("select id from %t where rid=%s and `key`=%s", [$this->_table, $rid, $key]) as $value) {
             if (self::delete_by_id($value['id'])) {
                 $i++;
             }

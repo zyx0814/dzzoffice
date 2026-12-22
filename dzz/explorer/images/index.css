@@ -103,9 +103,9 @@ button:focus{outline:none}
 .right-numer .numer-title{display:inline-block;font-weight:600;font-size:14px}
 .right-numer:hover .groupbutton{display:inline-block}
 .right-numerbottom .numerbutton{border:none;background:none}
-.popbox-header-twomenu .popbox_li .mdi-fit{display:none;position:absolute;top:10px;left:14px}
-.popbox-header-twomenu .popbox_li .mdi-color{display:inline-block;color:#3779ff}
-.popbox-header-twomenu .popbox-text{padding-left:15px}
+.popbox-header-twomenu .popbox-icon{display:inline-block;width:16px;margin-right:6px;font-size:14px;text-align:center;vertical-align:-1px;opacity:.75}
+.popbox-header-twomenu .dropdown-item.active .popbox-icon{opacity:1}
+.popbox-header-twomenu .popbox-text{padding-left:0}
 .right_popbox_header .rightdropdown-first{border-radius:50%;display:inline-block;width:32px;height:32px;text-align:center;line-height:32px;float:left;color:#fff}
 .right_popbox_header .popbox_li{padding:0rem;margin:0rem;position:relative}
 .right_popbox_header .dropdown-dropright{position:absolute;right:0;font-size:20px;color:#333}

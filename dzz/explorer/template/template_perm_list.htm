@@ -19,7 +19,7 @@
 <!--{else}-->
 <div class="text-center">
     <img src="static/image/common/no_list.png">
-    <p class="text-muted fs-5">{lang no_related_data}</p>
+    <p class="text-muted">{lang no_related_data}</p>
 </div>
 <!--{/if}-->
 <!--{if $fileinfo['gid']}-->
@@ -36,12 +36,12 @@
 <!--{else}-->
 <div class="text-center">
     <img src="static/image/common/no_list.png">
-    <p class="text-muted fs-5">未设置权限，继承目录权限</p>
+    <p class="text-muted">未设置权限，继承目录权限</p>
 </div>
 <!--{/if}-->
 <!--{/if}-->
 <div class="right-card-header">
-    <div class="title">您的实际生效权限<i class="ms-1 mdi mdi-information-outline" data-toggle="tooltip" data-placement="right" title="<!--{if $_G['adminid'] == 1}-->您作为系统管理员，拥有该目录的全部权限，不受任何限制。<!--{elseif isset($usergroupperm) && $usergroupperm > 0}-->您作为管理员，拥有该目录的全部管理权限。<!--{else}-->您的实际权限 = 一般协作成员权限 × 您的用户/组权限（仅两者都允许的操作才能生效）。<!--{/if}-->"></i></div>
+    <div class="title">您的实际生效权限<i class="ms-1 mdi mdi-information-outline" data-toggle="tooltip" data-placement="right" title="<!--{if $_G['adminid'] == 1}-->您作为系统管理员，拥有该目录的全部权限，不受任何限制。<!--{elseif isset($usergroupperm) && $usergroupperm > 0}-->您作为管理员，拥有该目录的全部管理权限。<!--{else}-->您被单独指定时按「我的指定权限」执行，否则按上方「一般协作成员权限」执行；两种都不会超过您的用户/组权限（只有两者都允许的操作才生效）。<!--{/if}-->"></i></div>
 </div>
 <!--{if $myperm}-->
 <ul class="proper-show proper-poewr">
@@ -52,19 +52,19 @@
 <!--{else}-->
 <div class="text-center">
     <img src="static/image/common/no_list.png">
-    <p class="text-muted fs-5">{lang no_permission}</p>
+    <p class="text-muted">{lang no_permission}</p>
 </div>
 <!--{/if}-->
 <!--{else}-->
 <div class="text-center">
     <img src="static/image/common/no_list.png">
-    <p class="text-muted fs-5">{lang no_related_data}</p>
+    <p class="text-muted">{lang no_related_data}</p>
 </div>
 <!--{/if}-->
 <!--{if $_G['setting']['allowshare']}--><span class="form-text">系统管理员已关闭分享功能</span><!--{/if}-->
 <!--{if $org}-->
 <div class="right-card-header">
-    <div class="title"><!--{if $org[type]== '1'}-->{lang group}<!--{else}--><!--{if $org[forgid]>0}-->{lang department}<!--{else}-->{lang organization}<!--{/if}--><!--{/if}-->{lang member}</div>
+    <div class="title">当前<!--{if $org[type]== '1'}-->{lang group}<!--{else}--><!--{if $org[forgid]>0}-->{lang department}<!--{else}-->{lang organization}<!--{/if}--><!--{/if}-->{lang member}（共 $memberstotal 人）</div>
     <!--{if $usergroupperm && $org['type']}-->
     <button type="button" class="groupbutton dcolor" onclick="select_group_user();return false;"><span class="mdi mdi-plus-circle"></span></button>
     <!--{/if}-->

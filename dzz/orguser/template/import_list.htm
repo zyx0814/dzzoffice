@@ -51,7 +51,7 @@
 					<span class="form-text">{lang import_list_password}</span>
 				</div>
 			</div>
-			<div class="row mb-3" id="pass_default">
+			<div class="row mb-3" id="import_way">
 				<label class="col-sm-2">{lang import_way}</label>
 				<div class="col-sm-10">
 					<div class="form-check form-check-inline">
@@ -81,7 +81,7 @@
 				<!--{loop $h $key $value}-->
 				<th>$h0[$value]</th>
 				<!--{/loop}-->
-				<th><button type="button" id="button_import_all" class="btn btn-primary" style="padding:6px 25px;" data-loading-text="{lang import_finish}" onclick="toggle_import_all(this)">{lang all_import}</button></th>
+				<th><button type="button" id="button_import_all" class="btn btn-primary" style="padding:6px 25px;" data-text="{lang all_import}" onclick="toggle_import_all(this)">{lang all_import}</button></th>
 				</tr>
 			</thead>
 			{eval $i=0;}
@@ -96,7 +96,7 @@
 				<td class="editable" key="$value1"><p class="form-control m-0">$value[$value1]</p></td>
 				<!--{/if}--> 
 				<!--{/loop}-->
-				<td><button type="button" id="button_item_$i" class="btn btn-outline-primary me-2" onclick="item_import('item_$i',this);" data-loading-text="{lang in_import}">{lang import_nbsp}</button><a href="javascript:;" class="btn btn-outline-danger" title="{lang delete_item}" onclick="item_remove(this);return false;"><i class="mdi mdi-delete"></i></a></td>
+				<td><button type="button" id="button_item_$i" class="btn btn-outline-primary me-2" data-text="{lang import_nbsp}" onclick="item_import('item_$i');">{lang import_nbsp}</button><a href="javascript:;" class="btn btn-outline-danger" title="{lang delete_item}" onclick="item_remove(this);return false;"><i class="mdi mdi-delete"></i></a></td>
 			</tr>
 			{eval $i++;}
 			<!--{/loop}-->
@@ -111,54 +111,93 @@
 var url='{BASESCRIPT}?mod=member';
 var importing=false;
 
+function set_all_button(text, disabledClass){
+	var el=jQuery('#button_import_all');
+	el.html(text);
+	if(disabledClass){
+		el.addClass('disabled');
+	}else{
+		el.removeClass('disabled');
+	}
+}
+
 function toggle_import_all(obj){
-	var el=jQuery(obj);
 	if(importing){
 		importing=false;
-		el.html('{lang continue_import}');
-	}else{
-		importing=true;
-		el.html('{lang import_click_stop}');
-		run_import_all();
+		jQuery(obj).html('{lang continue_import}');
+		return;
 	}
+	importing=true;
+	jQuery(obj).html('{lang import_click_stop}');
+	run_import_all();
 }
+
 function run_import_all(){
 	if(!importing) return;
-	var list=jQuery('.item:not(.danger,.success)');
-	if(!list.length){
-		jQuery('#button_import_all').button('loading');
-	}else{
-		var id=jQuery('.item:not(.danger,.success1)').attr('id');
-		if(id) item_import(id);
+	var list=jQuery('.item').not('.danger,.success1');
+	if(!list.length){//没有可导入项，全部完成
+		importing=false;
+		set_all_button('{lang import_finish}', true);
+		return;
 	}
+	var id=list.first().attr('id');
+	if(id) item_import(id);
 }
+
 function item_import(id){
-	showmessage('{lang in_import}', 'info', 3000, 1);
-	var data=getData(id);
 	var el=jQuery('#button_'+id);
-	el.button('loading');
-	jQuery.getJSON('{MOD_URL}&op=import&do=importing',data,function(json){
-		if(json.error){
-			el.button('reset');
-			el.html(json.error);
-			showmessage(json.error, 'error', 3000, 1);
-			el.parent().parent().addClass('danger');
-		}else{
-			el.parent().parent().addClass('success1');
-			el.html('{lang import_success}');
+	if(!el.length) return;
+	var row=el.closest('tr');
+	var text=el.attr('data-text');
+	if(!text) {text=el.html(); el.attr('data-text', text);}
+	showmessage('{lang in_import}', 'info', 3000, 1);
+	el.html('{lang in_import}').prop('disabled', true).addClass('disabled');
+	jQuery.getJSON('{MOD_URL}&op=import&do=importing', getData(id))
+		.done(function(json){
+			if(json && json.error){//该项导入失败：标红，停止连续的“全部导入”
+				el.html(json.error).prop('disabled', false)
+					.removeClass('disabled btn-outline-primary')
+					.addClass('btn-outline-danger');
+				row.addClass('danger');
+				showmessage(json.error, 'error', 3000, 1);
+				if(importing){
+					importing=false;
+					set_all_button('{lang continue_import}', false);
+				}
+				return;
+			}
+			//该项导入成功：按钮变绿显示“导入成功”
+			el.html('{lang import_success}')
+				.removeClass('btn-outline-primary')
+				.addClass('btn-success');
+			row.addClass('success1');
 			showmessage('{lang import_success}', 'success', 3000, 1);
-			window.setTimeout(function(){el.parent().parent().remove();if(importing) run_import_all();},0);
-		}
-	}).fail(function(jqXHR, textStatus, errorThrown) {
-		showmessage('{lang do_failed}' + textStatus, 'danger', 3000, 1);
-	});
+			window.setTimeout(function(){
+				row.remove();
+				if(!jQuery('.item').not('.danger,.success1').length){
+					importing=false;
+					set_all_button('{lang import_finish}', true);
+				}else if(importing){
+					run_import_all();
+				}
+			}, 200);
+		})
+		.fail(function(jqXHR, textStatus){
+			el.html(text).prop('disabled', false).removeClass('disabled');
+			showmessage('{lang do_failed}' + textStatus, 'danger', 3000, 1);
+			if(importing){
+				importing=false;
+				set_all_button('{lang continue_import}', false);
+			}
+		});
 }
+
 function getData(id){
 	var data={};
 	//获取设置项数据
 	data.orgid=jQuery('#sel_orgid').val();
 	data.pswdefault=jQuery('#pswdefault').val();
-	data.append=jQuery('#append').prop('checked')?1:0;
+	data.append=jQuery('input[name=append]:checked').val()||0;
 	data.sendmail=jQuery('#sendmail').prop('checked')?1:0;
 	
 	//获取导入项的数据

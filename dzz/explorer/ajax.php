@@ -945,13 +945,9 @@ if ($do == 'upload') {//上传图片文件
         if ($fileinfo['isgroup']) {
             $org = C::t('organization')->fetch($fileinfo['gid']);
             if($org) {
-                $members = C::t('organization_user')->fetch_user_byorgid($fileinfo['gid'], '', false);
-                //处理成员头像函数
-                $userids = [];
-                foreach ($members as $k => $v) {
-                    $userids[] = $v['uid'];
-                }
-                $userstr = implode(',', $userids);
+                $members = C::t('organization_user')->fetch_user_byorgid($fileinfo['gid']);
+                $memberstotal = count($members);
+                $userstr = $members ? implode(',', array_column($members, 'uid')) : '';
             }
         }
         $usergroupperm = perm_check::checkgroupPerm($fileinfo['gid'], 'admin');//判断管理员权限

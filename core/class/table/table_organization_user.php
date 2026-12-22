@@ -325,27 +325,35 @@ class table_organization_user extends dzz_table {
 
     //查询成员
     public function fetch_user_byorgid($orgid, $username = '') {
-        $where = " and 1=1";
-        $params = [$this->_table, 'user', $orgid];
-        if ($username) {
-            $uid = DB::result_first("select uid from %t where username like %s", ['user', '%' . $username . '%']);
-            $where .= " and o.uid = %d";
-            $params[] = $uid;
+        $orgid = intval($orgid);
+        if (!$orgid) return [];
+
+        $where = ' where o.orgid = %d';
+        $params = [$this->_table, 'user', 'organization_admin', $orgid];
+        if ($username !== '') {
+            $where .= ' and u.username like %s';
+            $params[] = '%' . $username . '%';
         }
-        $userinfo = [];
-        foreach (DB::fetch_all("select o.*,u.username,u.email,u.adminid,u.avatarstatus,u.uid,u.headerColor from %t o left join %t u on o.uid = u.uid where o.orgid = %d $where", $params) as $v) {
-            $admintype = DB::result_first("select admintype from %t where orgid = %d and uid = %d", ['organization_admin', $orgid, $v['uid']]);
-            if($admintype) {
-                $v['perm'] = $admintype;
-            } elseif ($v['adminid'] == 1) {
-                $v['perm'] = 1;
-            } else {
-                $v['perm'] = $admintype;
-            }
-            $userinfo[] = $v;
+
+        $rows = DB::fetch_all("select o.orgid,o.uid,o.jobid,o.dateline,u.username,u.email,u.adminid,u.avatarstatus,u.headerColor,a.admintype
+                            from %t o
+                            left join %t u on u.uid = o.uid
+                            left join %t a on a.orgid = o.orgid and a.uid = o.uid
+                            $where order by o.uid asc", $params);
+        if (!$rows) return [];
+
+        foreach ($rows as &$v) {
+            $perm = intval($v['admintype']);
+            if ($perm === 0 && intval($v['adminid']) === 1) $perm = 1;
+            $v['perm'] = $perm;
+            unset($v['admintype']);
         }
-        return $userinfo;
+        unset($v);
+
+        return $rows;
     }
+
+
 
     //获取当前机构或部门及下级所有的用户
     public function get_all_user_byorgid($orgid,$isadmin = true) {
