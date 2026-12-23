@@ -104,7 +104,7 @@ if ($do == 'uploads') {//上传新文件(指新建)
     $name = !empty($_GET['foldername']) ? trim($_GET['foldername']) : lang('newfolder');
     if (isset($_GET['createfolder'])) {
         $fid = intval($_GET['fid']);
-        if ($bz) {
+        if ($bz && $share['pfid'] == -1) {
             $fid = $bz;
         }
         if(!$fid) exit(json_encode(['error'=>lang('no_target_folderID')]));
@@ -224,7 +224,7 @@ if ($do == 'uploads') {//上传新文件(指新建)
             $content = file_get_contents(DZZ_ROOT . './dzz/images/newfile/pdf.pdf');
             break;
     }
-    if ($bzpath) {
+    if ($bzpath && $share['pfid'] == -1) {
         $fid = $bzpath;
     }
     if ($arr = IO::upload_by_content($content, $fid, $filename, [], true)) {
@@ -375,15 +375,16 @@ if ($do == 'uploads') {//上传新文件(指新建)
 }
 include template('ajax');
 function validatefid($share = [], $fid = '') {
-    if($share['pfid']==-1) {
-        if ($_GET['bz'] && strpos($_GET['bz'], $share['filepath']) === 0) {
-            return true;
-        } elseif ($_GET['container'] && strpos($_GET['container'], $share['filepath']) === 0) {
-            return true;
-        } else {
-           return false;
-        }
+    if ($_GET['bz']) {//挂载盘
+        if ($share['pfid'] != -1) return false;
+        if (strpos($_GET['bz'], $share['filepath']) === 0) return true;
+        return false;
     }
+    if($share['pfid'] == -1) {//根目录
+        if ($_GET['container'] && strpos($_GET['container'], $share['filepath']) === 0) return true;
+        return false;
+    }
+    if (intval($fid) <= 0) return false;//子目录
     $fiddata = C::t('resources_path')->fetch_folder_containfid_by_pfid($share['pfid']);
     if (!empty($fiddata)) {
         // 排除第一个元素
